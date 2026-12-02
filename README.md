@@ -1,6 +1,6 @@
-# Collage-2.0 · Tournez l'affichage
+# DL 2027
 
-Application de gestion des panneaux d'affichage libre : collages, nombre d'affiches, constats (conforme, à contrôler, décollé, recouvert par un parti), historique signé par prénom, tableau de bord et tournée avec lien Google Maps. Deux campagnes : Nouvelle Energie et #RemueMéninges.
+Application de gestion des panneaux d'affichage libre de Nouvelle Énergie : collages, nombre d'affiches, constats (conforme, à contrôler, décollé, recouvert par un parti), historique signé par prénom, tableau de bord avec statistiques par jour (aujourd'hui, hier, 7 jours, total), carte des panneaux et tournée avec lien Google Maps.
 
 Toute modification est enregistrée en ligne et apparaît en direct sur tous les appareils de l'équipe. L'accès est protégé par un code d'équipe commun, sans comptes individuels. Sans réseau, les modifications sont gardées sur l'appareil et partent dès le retour de la connexion.
 
