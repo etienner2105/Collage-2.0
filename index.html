@@ -310,7 +310,7 @@ details.src summary{cursor:pointer; min-height:36px; display:flex; align-items:c
 /* ---------- constantes ---------- */
 var CAMPS={ne:'DL 2027'};
 var PARTIS=['LFI','RN','PCF','PS','EELV','Renaissance','Horizons','LR','NE','De Villepin','Reconquête','Autre'];
-var SECTIONS=[['tableau','Tableau de bord','dash','Tableau'],['panneaux','Panneaux','panel','Panneaux'],['carte','Carte','map','Carte'],['tournee','Tournée','route','Tournée'],['historique','Historique','history','Histo.'],['actus','Actualités','news','Actus'],['docs','Documentation','book','Docs']];
+var SECTIONS=[['tableau','Tableau de bord','dash','Tableau'],['panneaux','Panneaux','panel','Panneaux'],['carte','Carte','map','Carte'],['tournee','Tournée','route','Tournée'],['actus','Actualités','news','Actus'],['docs','Documentation','book','Docs']];
 var STATE_ACTIONS={colle:1, ok:1, acontroler:1, decolle:1, recouvert:1};
 var ICONS={
   dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -579,7 +579,7 @@ function authView(){
    +'<p class="err" id="formErr" role="alert"></p><button type="submit" class="btn primary">Entrer</button></form></div>';
 }
 function sheetName(){
-  return '<h2>Ton prénom</h2><p class="muted" style="margin:0">Il signe tes saisies dans l\'historique. Il reste sur cet appareil.</p>'
+  return '<h2>Ton prénom</h2><p class="muted" style="margin:0">Il signe tes saisies. Il reste sur cet appareil.</p>'
    +'<form id="nameForm" novalidate><div class="field"><label for="n-nom">Prénom</label><input id="n-nom" name="nom" type="text" maxlength="40" autocomplete="given-name" value="'+esc(S.me.name)+'"></div>'
    +'<p class="err" id="formErr" role="alert"></p><div class="row" style="margin-top:14px"><button type="submit" class="btn primary">Enregistrer</button>'+(S.me.name?'<button type="button" class="btn" data-act="close-sheet">Annuler</button>':'')+'</div></form>'
    +'<div class="row"><button type="button" class="btn small danger" data-act="logout">Quitter l\'équipe sur cet appareil</button></div>';
