@@ -1,0 +1,29 @@
+{
+ "generated": "2026-12-03T10:00:00Z",
+ "initial": true,
+ "sources": [],
+ "items": [
+  {
+   "id": "eualive-sondage",
+   "titre": "Lisnard qualifies for runoff and runs closest to Le Pen in new poll",
+   "resume": "Selon un sondage IFOP-Fiducial réalisé du 27 au 30 novembre 2026, David Lisnard atteindrait le second tour de la présidentielle de 2027 s'il est le seul candidat de la droite et du centre : 22 % au premier tour, derrière Marine Le Pen (34 %) et devant Jean-Luc Mélenchon (20 %). Face à Le Pen, il obtiendrait 47 % contre 53 %.",
+   "image": "https://eualive.net/wp-content/uploads/2026/12/Untitled-2026-12-02T073739.374.jpg",
+   "date": "2026-12-02T08:39:00+01:00",
+   "source": "EUalive",
+   "lien": "https://eualive.net/lisnard-qualifies-for-runoff-and-runs-closest-to-le-pen-in-new-poll/",
+   "domaine": "eualive.net",
+   "type": "politique"
+  },
+  {
+   "id": "ne-cnews-punchline",
+   "titre": "David Lisnard sur CNews : «Je veux être le mouvement de ceux qui veulent s'en sortir»",
+   "resume": "Dans l'émission Punchline sur CNews, David Lisnard présente ses priorités : rétablir l'autorité, réformer l'école et redonner des perspectives de prospérité. Il appelle à une large compétition à droite avant la présidentielle de 2027 et annonce que Nouvelle Énergie dépasse les 40 000 adhésions payantes.",
+   "image": "https://www.unenouvelleenergie.fr/api/media/file/CNEWS%20SITE-1-1200x630.webp",
+   "date": "2026-10-09T08:36:54Z",
+   "source": "Nouvelle Énergie (site officiel)",
+   "lien": "https://www.unenouvelleenergie.fr/david-lisnard-sur-cnews-je-veux-etre-le-mouvement-de-ceux-qui-veulent-sen-sortir/",
+   "domaine": "unenouvelleenergie.fr",
+   "type": "officiel"
+  }
+ ]
+}

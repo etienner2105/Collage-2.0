@@ -7,6 +7,7 @@
 <title>DL 2027</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
+<script src="documentation.js"></script>
 <meta name="theme-color" content="#1d257a">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -238,6 +239,43 @@ svg.wk .bar.today{fill:var(--gold-ink)}
 #map{height:min(66vh,620px); min-height:360px; border-radius:10px; overflow:hidden; background:var(--surface2); isolation:isolate}
 .leaflet-container{font:inherit}
 .maplegend{margin-top:2px}
+/* actualités et documentation */
+.l-short{display:inline}.l-full{display:none}
+#nav button{font-size:.66rem}
+@media (min-width:900px){ .l-short{display:none}.l-full{display:inline} #nav button{font-size:.95rem} }
+.tag{display:inline-flex; align-items:center; min-height:24px; padding:0 9px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font:600 .72rem/1 var(--font-body); letter-spacing:.04em}
+.tag.officiel{background:var(--surface2); color:var(--gold-ink); border:1px solid var(--gold)}
+.grid-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:12px}
+.news,.fiche-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; min-width:0}
+.news a,.fiche-card button{display:flex; flex-direction:column; gap:10px; width:100%; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; text-decoration:none; cursor:pointer}
+.news a:hover h3,.fiche-card button:hover h3{text-decoration:underline}
+.news-img{width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--surface2); display:block}
+.news-body,.fiche-body{display:flex; flex-direction:column; gap:8px; padding:14px; min-width:0; flex:1}
+.news-meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:.8rem; color:var(--muted)}
+.news h3,.fiche-card h3{margin:0; font:700 1.05rem/1.3 var(--font-display); text-wrap:balance}
+.news p,.fiche-card p{margin:0; color:var(--muted); font-size:.92rem; line-height:1.5}
+.fiche-card p{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.news-cta{margin-top:auto; display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:.85rem; color:var(--accent)}
+.news-cta .ic{width:15px; height:15px}
+.theme-h{margin:6px 0 -2px; font:700 .8rem/1.2 var(--font-body); letter-spacing:.12em; text-transform:uppercase; color:var(--gold-ink)}
+.note.warn{background:var(--warn-bg); color:var(--warn)}
+details.src{font-size:.85rem; color:var(--muted)}
+details.src summary{cursor:pointer; min-height:36px; display:flex; align-items:center}
+.fiche{display:flex; flex-direction:column; gap:14px; max-width:820px}
+.fiche section{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:10px}
+.fiche h2{margin:0; font:700 1.5rem/1.2 var(--font-display); text-wrap:balance}
+.fiche h3{margin:0; font:700 1.02rem/1.3 var(--font-display)}
+.fiche p{margin:0; line-height:1.6}
+.fiche ul,.fiche ol{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:10px; line-height:1.55}
+.fiche a{color:var(--accent); overflow-wrap:anywhere}
+.figs{list-style:none; padding:0!important; display:grid; gap:10px}
+.figs li{display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:10px; background:var(--surface2)}
+.figs b{font:700 1.15rem/1.25 var(--font-display); color:var(--fg)}
+.figs span{font-size:.85rem; color:var(--muted)}
+.srcline{font-size:.82rem; color:var(--muted)}
+.back{align-self:flex-start}
+#d-q{flex:1 1 220px; min-width:0}
+#d-sort{flex:0 1 200px; min-width:0}
 #toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(86px + env(safe-area-inset-bottom, 0px)); z-index:60; background:var(--fg); color:var(--bg); padding:9px 16px; border-radius:99px; font-size:.9rem; font-weight:500; max-width:calc(100% - 32px); opacity:0; pointer-events:none}
 #toast.on{opacity:1}
 @media (min-width:900px){ #toast{bottom:24px} }
@@ -272,7 +310,7 @@ svg.wk .bar.today{fill:var(--gold-ink)}
 /* ---------- constantes ---------- */
 var CAMPS={ne:'DL 2027'};
 var PARTIS=['LFI','RN','PCF','PS','EELV','Renaissance','Horizons','LR','NE','De Villepin','Reconquête','Autre'];
-var SECTIONS=[['tableau','Tableau de bord','dash'],['panneaux','Panneaux','panel'],['carte','Carte','map'],['tournee','Tournée','route'],['historique','Historique','history']];
+var SECTIONS=[['tableau','Tableau de bord','dash','Tableau'],['panneaux','Panneaux','panel','Panneaux'],['carte','Carte','map','Carte'],['tournee','Tournée','route','Tournée'],['historique','Historique','history','Histo.'],['actus','Actualités','news','Actus'],['docs','Documentation','book','Docs']];
 var STATE_ACTIONS={colle:1, ok:1, acontroler:1, decolle:1, recouvert:1};
 var ICONS={
   dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -287,7 +325,11 @@ var ICONS={
   redo:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
   cover:'<rect x="3" y="3" width="13" height="13" rx="2"/><rect x="8" y="8" width="13" height="13" rx="2"/>',
   none:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-  map:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+  map:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/>',
+  ext:'<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>'
 };
 function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>'; }
 var LOGO='<svg viewBox="0 0 36 40" aria-hidden="true"><path d="M4 3h20l8 8v26H4z" fill="none" stroke="#b9b077" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 3v8h8" fill="#b9b077"/><text x="18" y="29" text-anchor="middle" font-family="Space Grotesk,Arial Black,Arial,sans-serif" font-weight="700" font-size="14" fill="#ffffff">DL</text></svg>';
@@ -342,7 +384,8 @@ var S={
   camp:'ne', tab:'tableau', panels:[], inter:[], idx:{}, settings:{seuil:14,mode:'driving'},
   loadedP:false, loadedI:false, slow:false, error:null, noDb:false, canWrite:true,
   me:{id:null,name:''}, names:{}, filter:'todo', q:'', hf:{who:'',q:''}, dayRange:14, histLimit:60,
-  tours:{}, tourOpts:{start:'auto',scope:'todo',max:0}, sheet:null, confirm:null
+  tours:{}, tourOpts:{start:'auto',scope:'todo',max:0}, sheet:null, confirm:null,
+  newsF:'all', doc:{q:'',theme:'',sort:'theme',open:null}
 };
 var TABS=SECTIONS.map(function(s){return s[0];});
 var db=null, userNS=null, sb=null, rt=null, timers={};
@@ -779,6 +822,106 @@ function viewTournee(){
     +(origin?'<p class="hint" style="margin:0">Départ près de « '+esc(origin.nom)+' ».</p>':'')+'<ol class="stops">'+lis+'</ol><div class="links">'+linkHtml+'</div>'
     +'<p class="hint">Google Maps calcule le trajet routier réel. L\'ordre vient de l\'app. Les distances affichées sont en ligne droite.</p>';
 }
+/* ---------- actualités ---------- */
+var NEWS_URLS=['https://raw.githubusercontent.com/etienner2105/Collage-2.0/data/actualites.json','actualites.json'];
+var NEWS_TYPES=[['all','Tout'],['presse','Presse'],['declaration','Interviews et déclarations'],['politique','Politique'],['officiel','Publications officielles']];
+var NEWS_LABEL={presse:'Presse',declaration:'Interview / déclaration',politique:'Politique',officiel:'Publication officielle'};
+var NEWS={status:'idle',data:null,err:'',at:0};
+try{ var nc=lsGet('dl2027-news'); if(nc) NEWS.data=JSON.parse(nc); }catch(e){}
+function loadNews(force){
+  if(NEWS.status==='loading') return;
+  if(!force&&NEWS.status==='done'&&Date.now()-NEWS.at<600000) return;
+  NEWS.status='loading'; if(S.tab==='actus') render(true);
+  var tryUrl=function(i){
+    if(i>=NEWS_URLS.length) return Promise.reject(new Error('indisponible'));
+    return fetch(NEWS_URLS[i]+(i===0?'?t='+Math.floor(Date.now()/300000):''),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(d){ if(!d||!Array.isArray(d.items)) throw new Error('format'); return d; })
+      .catch(function(){ return tryUrl(i+1); });
+  };
+  return tryUrl(0).then(function(d){ NEWS.data=d; NEWS.err=''; try{ localStorage.setItem('dl2027-news',JSON.stringify(d)); }catch(e){} })
+    .catch(function(){ NEWS.err='Impossible de charger les actualités pour le moment.'; })
+    .then(function(){ NEWS.status='done'; NEWS.at=Date.now(); if(S.tab==='actus') render(true); });
+}
+var longDate=function(iso){ return new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}); };
+var webUrl=function(u){ return /^https?:\/\//i.test(u||'')?u:''; };
+function viewActus(){
+  var d=NEWS.data,items=((d&&d.items)||[]).filter(function(x){ return x&&x.titre&&webUrl(x.lien)&&!isNaN(new Date(x.date).getTime()); });
+  var f=S.newsF,cnt={all:items.length};
+  items.forEach(function(x){ cnt[x.type]=(cnt[x.type]||0)+1; });
+  var shown=items.filter(function(x){ return f==='all'||x.type===f; }).sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+  var chips=NEWS_TYPES.map(function(t){ return '<button type="button" class="chip" data-act="news-filter" data-f="'+t[0]+'" aria-pressed="'+(f===t[0])+'">'+t[1]+' ('+(cnt[t[0]]||0)+')</button>'; }).join('');
+  var gen=d&&d.generated?new Date(d.generated):null,age=gen?Date.now()-gen.getTime():0;
+  var info=gen?'Dernière vérification des sources : '+gen.toLocaleDateString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' ('+rel(d.generated)+').':'';
+  var notes='';
+  if(d&&d.initial) notes+='<div class="note">La récupération automatique n\'a pas encore tourné. Seuls deux articles vérifiés à la main sont affichés. Les suivants arriveront dès la première mise à jour.</div>';
+  else if(gen&&age>48*36e5) notes+='<div class="note warn">La mise à jour automatique a plus de 48 h de retard. Les dates ci-dessous restent exactes, mais des articles récents peuvent manquer.</div>';
+  if(NEWS.err) notes+='<div class="note warn">'+esc(NEWS.err)+(d?' Dernières données enregistrées affichées.':'')+'</div>';
+  var cards=shown.map(function(x){
+    var recent=Date.now()-new Date(x.date).getTime()<3*864e5;
+    return '<li class="news"><a href="'+esc(webUrl(x.lien))+'" target="_blank" rel="noopener noreferrer">'
+      +(webUrl(x.image)?'<img class="news-img" src="'+esc(webUrl(x.image))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')
+      +'<div class="news-body"><div class="news-meta"><span class="tag'+(x.type==='officiel'?' officiel':'')+'">'+esc(NEWS_LABEL[x.type]||'Presse')+'</span>'
+      +'<span>'+esc(x.source||'')+'</span><time datetime="'+esc(x.date)+'">'+longDate(x.date)+(recent?' · '+rel(x.date):'')+'</time></div>'
+      +'<h3>'+esc(x.titre)+'</h3>'
+      +'<p>'+(x.resume?esc(x.resume):'Résumé non fourni par la source. Ouvre l\'article pour le lire.')+'</p>'
+      +'<span class="news-cta">Lire l\'article original'+icon('ext')+'</span></div></a></li>';
+  }).join('');
+  var src=d&&d.sources&&d.sources.length?'<details class="src"><summary>Flux consultés ('+d.sources.filter(function(x){return x.ok;}).length+'/'+d.sources.length+' joignables)</summary><ul>'
+    +d.sources.map(function(x){ return '<li>'+esc(x.source)+' : '+(x.ok?x.trouves+' article(s) trouvé(s)':'indisponible')+'</li>'; }).join('')+'</ul></details>':'';
+  return '<div class="maphead"><h2>Actualités David Lisnard</h2><div class="row"><button type="button" class="btn small" data-act="news-refresh">Actualiser</button></div></div>'
+    +'<p class="hint" style="margin:0">'+esc(info)+(NEWS.status==='loading'?' Chargement…':'')+'</p>'+notes
+    +'<div class="panel"><div class="chips">'+chips+'</div></div>'
+    +(shown.length?'<ul class="grid-list">'+cards+'</ul>':'<div class="empty"><p>'+(NEWS.status==='loading'&&!d?'Chargement des actualités…':'Aucune actualité dans cette catégorie pour le moment.')+'</p></div>')
+    +'<p class="hint">Les articles proviennent de flux publics de médias et du site officiel de Nouvelle Énergie. Chaque carte renvoie vers l\'article d\'origine, avec sa date et sa source. Les publications du parti sont signalées comme officielles.</p>'+src;
+}
+
+/* ---------- documentation ---------- */
+function fold(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function docText(f){
+  return fold([f.titre,f.theme,f.presentation].concat(f.explications,f.chiffres.map(function(c){return c.l+' '+c.v;}),f.propositions.map(function(p){return p.t;}),f.objections.map(function(o){return o.p+' '+o.t;})).join(' '));
+}
+function srcLink(x){ return x&&webUrl(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.l)+'</a>':esc(x&&x.l||''); }
+function viewFiche(f){
+  var fig=f.chiffres.length?'<section><h3>Chiffres vérifiables</h3><ul class="figs">'+f.chiffres.map(function(c){ return '<li><span>'+esc(c.l)+'</span><b>'+esc(c.v)+'</b><span>'+esc(c.a)+' · '+srcLink(c.s)+'</span></li>'; }).join('')+'</ul></section>':'<section><h3>Chiffres vérifiables</h3><p class="srcline">Cette fiche présente des repères historiques plutôt que des chiffres. Voir les sources ci-dessous.</p></section>';
+  return '<div class="fiche"><button type="button" class="btn small back" data-act="doc-back">'+icon('back')+'Toutes les fiches</button>'
+    +'<div><span class="tag">'+esc(f.theme)+'</span><h2 style="margin-top:8px">'+esc(f.titre)+'</h2></div>'
+    +'<section><h3>Présentation</h3><p>'+esc(f.presentation)+'</p></section>'
+    +'<section><h3>Explications simples</h3><ul>'+f.explications.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></section>'
+    +fig
+    +'<section><h3>Propositions publiques documentées de David Lisnard</h3><ul>'+f.propositions.map(function(p){ return '<li>'+esc(p.t)+'<br><span class="srcline">Source : '+srcLink(p.s)+(p.d?' · '+esc(p.d):'')+'</span></li>'; }).join('')+'</ul></section>'
+    +'<section><h3>Objections et points de vue</h3><ul>'+f.objections.map(function(o){ return '<li><b>'+esc(o.p)+'.</b> '+esc(o.t)+'</li>'; }).join('')+'</ul></section>'
+    +'<section><h3>Sources</h3><ol>'+f.sources.map(function(x){ return '<li>'+srcLink(x)+'</li>'; }).join('')+'</ol><p class="srcline">Fiche mise à jour le '+longDate(f.maj)+'. Les propositions sont rapportées telles que publiées par Nouvelle Énergie ou la presse ; les chiffres viennent des organismes cités.</p></section></div>';
+}
+function viewDocs(){
+  var D=window.DOCS;
+  if(!D||!D.fiches) return '<div class="empty"><p>La documentation n\'a pas pu être chargée. Recharge la page.</p></div>';
+  if(S.doc.open){ var f=D.fiches.filter(function(x){return x.id===S.doc.open;})[0]; if(f) return viewFiche(f); S.doc.open=null; }
+  var q=fold(S.doc.q.trim()),th=S.doc.theme;
+  var shown=D.fiches.filter(function(f){ return (!th||f.theme===th)&&(!q||q.split(/\s+/).every(function(w){ return docText(f).indexOf(w)>=0; })); });
+  var so=S.doc.sort;
+  shown.sort(function(a,b){
+    if(so==='az') return a.titre.localeCompare(b.titre,'fr');
+    if(so==='recent') return b.maj.localeCompare(a.maj)||a.titre.localeCompare(b.titre,'fr');
+    return D.themes.indexOf(a.theme)-D.themes.indexOf(b.theme)||a.titre.localeCompare(b.titre,'fr');
+  });
+  var chip=function(k,l,n){ return '<button type="button" class="chip" data-act="doc-theme" data-t="'+esc(k)+'" aria-pressed="'+(th===k)+'">'+esc(l)+(n!==undefined?' ('+n+')':'')+'</button>'; };
+  var cnt=function(t){ return D.fiches.filter(function(f){return f.theme===t;}).length; };
+  var card=function(f){ return '<li class="fiche-card"><button type="button" data-act="doc-open" data-id="'+f.id+'"><span class="fiche-body"><span><span class="tag">'+esc(f.theme)+'</span></span><h3>'+esc(f.titre)+'</h3><p>'+esc(f.presentation)+'</p><span class="srcline">'+f.chiffres.length+' chiffre'+(f.chiffres.length>1?'s':'')+' · '+f.propositions.length+' proposition'+(f.propositions.length>1?'s':'')+' · '+f.sources.length+' sources</span></span></button></li>'; };
+  var body='';
+  if(so==='theme'){
+    var cur=null;
+    shown.forEach(function(f){ if(f.theme!==cur){ if(cur!==null) body+='</ul>'; cur=f.theme; body+='<h3 class="theme-h">'+esc(cur)+'</h3><ul class="grid-list">'; } body+=card(f); });
+    if(cur!==null) body+='</ul>';
+  } else body='<ul class="grid-list">'+shown.map(card).join('')+'</ul>';
+  return '<div class="pagehead"><h2>Arguments et documentation</h2></div>'
+    +'<p class="hint" style="margin:0">'+D.fiches.length+' fiches, mises à jour le '+longDate(D.maj)+'. Chaque chiffre renvoie à sa source officielle.</p>'
+    +'<div class="panel" style="gap:10px"><div class="toolbar"><input id="d-q" type="search" placeholder="Rechercher un mot, un chiffre, un sujet" aria-label="Rechercher dans les fiches" value="'+esc(S.doc.q)+'">'
+    +'<select id="d-sort" aria-label="Classer les fiches"><option value="theme"'+(so==='theme'?' selected':'')+'>Par thématique</option><option value="az"'+(so==='az'?' selected':'')+'>Ordre alphabétique</option><option value="recent"'+(so==='recent'?' selected':'')+'>Plus récentes</option></select></div>'
+    +'<div class="chips">'+chip('','Toutes',D.fiches.length)+D.themes.filter(function(t){return cnt(t)>0;}).map(function(t){ return chip(t,t,cnt(t)); }).join('')+'</div></div>'
+    +(shown.length?body:'<div class="empty"><p>Aucune fiche ne correspond à cette recherche.</p></div>');
+}
+
 var MAP={el:null,map:null,layer:null,fitted:false,me:null};
 function statusColor(st){
   var k={conforme:'--ok',acontroler:'--warn',arecoller:'--bad',jamais:'--none'}[st];
@@ -861,7 +1004,7 @@ function renderChrome(){
   $('#brandTop').innerHTML=WORDMARK;
   var cur=SECTIONS.filter(function(x){return x[0]===S.tab;})[0];
   $('#topTitle').textContent=cur?cur[1]:'';
-  $('#nav').innerHTML=SECTIONS.map(function(s){ return '<button type="button" data-act="tab" data-tab="'+s[0]+'"'+(S.tab===s[0]?' aria-current="page"':'')+'>'+icon(s[2])+'<span>'+s[1]+'</span></button>'; }).join('');
+  $('#nav').innerHTML=SECTIONS.map(function(s){ return '<button type="button" data-act="tab" data-tab="'+s[0]+'"'+(S.tab===s[0]?' aria-current="page"':'')+'>'+icon(s[2])+'<span class="l-full">'+s[1]+'</span><span class="l-short">'+(s[3]||s[1])+'</span></button>'; }).join('');
 }
 function renderBanner(){
   var p=[],authors={}; S.inter.forEach(function(e){ if(e.auteurId) authors[e.auteurId]=1; });
@@ -880,8 +1023,14 @@ function render(keepFocus){
   var v=$('#view');
   
   if(S.noDb){ v.innerHTML=authView(); return; }
+  var ae=document.activeElement,aid=ae&&ae.id&&/^(q|h-q|d-q)$/.test(ae.id)?ae.id:null,pos=aid?ae.selectionStart:0;
+  if(S.tab==='actus'||S.tab==='docs'){
+    v.innerHTML=S.tab==='actus'?viewActus():viewDocs();
+    if(S.tab==='actus') loadNews();
+    if(aid){ var m=document.getElementById(aid); if(m){ m.focus(); try{ m.setSelectionRange(pos,pos); }catch(e){} } }
+    return;
+  }
   if(!(S.loadedP&&S.loadedI)){ v.innerHTML='<div class="empty"><p>Chargement des panneaux…</p></div>'; return; }
-  var ae=document.activeElement,aid=ae&&ae.id&&/^(q|h-q)$/.test(ae.id)?ae.id:null,pos=aid?ae.selectionStart:0;
   v.innerHTML=S.tab==='tournee'?viewTournee():S.tab==='historique'?viewHistorique():S.tab==='carte'?viewCarte():S.tab==='panneaux'?viewPanneaux():viewTableau();
   if(S.tab==='carte') mountMap();
   if(aid){ var n=document.getElementById(aid); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
@@ -961,6 +1110,11 @@ document.addEventListener('click',function(ev){
   if(a==='name') return openSheet({mode:'name'});
   if(a==='logout') return logout();
   if(a==='tab') return setTab(b.dataset.tab);
+  if(a==='news-filter'){ S.newsF=b.dataset.f; return render(); }
+  if(a==='news-refresh'){ loadNews(true); return; }
+  if(a==='doc-open'){ S.doc.open=id; render(); window.scrollTo(0,0); return; }
+  if(a==='doc-back'){ S.doc.open=null; render(); window.scrollTo(0,0); return; }
+  if(a==='doc-theme'){ S.doc.theme=b.dataset.t; return render(); }
   if(a==='range'){ S.dayRange=+b.dataset.n||14; return render(); }
   if(a==='map-fit'){ MAP.fitted=false; drawMarkers(); return; }
   if(a==='map-locate') return locateMe();
@@ -985,9 +1139,11 @@ document.addEventListener('click',function(ev){
 });
 $('#sheet').addEventListener('click',function(e){ if(e.target===this) closeSheet(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&S.sheet) closeSheet(); });
+document.addEventListener('error',function(e){ var t=e.target; if(t&&t.tagName==='IMG'&&t.classList.contains('news-img')) t.remove(); },true);
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.id==='q'){ S.q=t.value; return render(true); }
+  if(t.id==='d-q'){ S.doc.q=t.value; return render(true); }
   if(t.dataset&&t.dataset.hf==='q'){ S.hf.q=t.value; return render(true); }
   if(t.id==='p-pos') $('#posFb').textContent=posFeedback(t.value);
   if(t.id==='p-adr'||t.id==='p-nom'){ var l=$('#posLink'); if(l) l.href=mapsSearchUrl($('#p-nom').value,$('#p-adr').value); }
@@ -996,6 +1152,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.name==='kind'){ var c=t.value==='colle'; $('#g-colle').hidden=!c; $('#g-constat').hidden=c; return; }
   if(t.name==='etat'){ $('#g-parti').hidden=(t.value!=='recouvert'); return; }
+  if(t.id==='d-sort'){ S.doc.sort=t.value; return render(); }
   if(t.dataset&&t.dataset.hf){ S.hf[t.dataset.hf]=t.value; return render(true); }
   var o=t.dataset&&t.dataset.opt; if(!o) return;
   if(o==='start'||o==='scope') S.tourOpts[o]=t.value;
