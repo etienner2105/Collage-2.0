@@ -1,0 +1,46 @@
+name: Actualités DL 2027
+
+# Récupère toutes les 3 heures les articles récents sur David Lisnard dans des flux RSS publics,
+# puis publie le résultat sur la branche « data ». L'application lit ce fichier.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualites
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fichier précédent
+        run: |
+          mkdir -p "$RUNNER_TEMP/prev"
+          git fetch --depth=1 origin data || true
+          git show FETCH_HEAD:actualites.json > "$RUNNER_TEMP/prev/actualites.json" 2>/dev/null || cp actualites.json "$RUNNER_TEMP/prev/actualites.json"
+      - name: Récupérer les actualités
+        run: node scripts/fetch-news.mjs "$RUNNER_TEMP/actualites.json" "$RUNNER_TEMP/prev/actualites.json"
+      - name: Publier sur la branche data
+        run: |
+          set -e
+          test -f "$RUNNER_TEMP/actualites.json" || { echo "Rien à publier."; exit 0; }
+          git config user.name "dl2027-actualites"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data-new
+          git rm -rf . -q
+          cp "$RUNNER_TEMP/actualites.json" actualites.json
+          git add actualites.json
+          git commit -q -m "Actualités du $(date -u +%F' '%R) UTC"
+          git push -f origin data-new:data

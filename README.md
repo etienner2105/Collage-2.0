@@ -15,6 +15,12 @@ Toute modification est enregistrée en ligne et apparaît en direct sur tous les
 
 Chaque personne ouvre le site, saisit le code d'équipe une fois sur son appareil, puis indique son prénom. Le prénom signe ses saisies dans l'historique.
 
+## Actualités et documentation
+
+- **Documentation** : les fiches sont dans `documentation.js`. Chaque chiffre y porte sa source et sa date. Pour ajouter ou corriger une fiche, modifie ce fichier.
+- **Actualités** : le workflow `.github/workflows/actualites.yml` lit toutes les 3 heures des flux RSS publics (Google Actualités, grands médias, site de Nouvelle Énergie) avec `scripts/fetch-news.mjs`. Il ne garde que les articles qui citent David Lisnard, avec leur vraie date, leur source et leur lien. Le résultat est publié sur la branche `data` (`actualites.json`) et lu par l'application. Le fichier `actualites.json` de la branche principale ne sert que de repli.
+- Premier lancement : onglet Actions du dépôt, « Actualités DL 2027 », bouton « Run workflow ».
+
 ## Installer comme une application
 
 - iPhone (Safari) : Partager, puis « Sur l'écran d'accueil ».
