@@ -117,6 +117,24 @@ export function merge(lists, now = Date.now()) {
     .slice(0, MAX_ITEMS);
 }
 
+// Une notification = une vraie nouvelle publication. firstSeen = moment où le robot a vu l'article pour la première fois.
+// notifiable = l'article a été publié dans les NOTIFY_HOURS heures avant cette première détection (jamais un vieil article redécouvert),
+// et un fichier précédent existait (le tout premier passage ne notifie rien).
+export const NOTIFY_HOURS = 48;
+export function stamp(items, prevItems, now = Date.now(), hasPrev = true) {
+  const byId = new Map(), byTitle = new Map();
+  for (const p of prevItems || []) { byId.set(p.id, p); byTitle.set(norm(p.titre || '').slice(0, 80), p); }
+  for (const it of items) {
+    const p = byId.get(it.id) || byTitle.get(norm(it.titre).slice(0, 80));
+    if (p && p.firstSeen) { it.firstSeen = p.firstSeen; it.notifiable = !!p.notifiable; continue; }
+    if (p) { it.firstSeen = new Date(Math.min(now, new Date(p.date).getTime())).toISOString(); it.notifiable = false; continue; }
+    it.firstSeen = new Date(now).toISOString();
+    const age = now - new Date(it.date).getTime();
+    it.notifiable = hasPrev && age <= NOTIFY_HOURS * 36e5 && age > -36e5 * 24;
+  }
+  return items;
+}
+
 async function get(url, accept = 'application/rss+xml, application/xml, text/xml, */*') {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), TIMEOUT);
@@ -154,10 +172,11 @@ async function main() {
     }
     if (!done) status.push({ source: feed.name, url: feed.url, ok: false, erreur: lastErr });
   }
+  let prevItems = [];
   if (prev && fs.existsSync(prev)) {
-    try { const p = JSON.parse(fs.readFileSync(prev, 'utf8')); if (Array.isArray(p.items)) lists.push(p.items.filter((i) => i && i.titre && isHttp(i.lien) && !isNaN(new Date(i.date).getTime()))); } catch { /* fichier précédent illisible : on repart des flux */ }
+    try { const p = JSON.parse(fs.readFileSync(prev, 'utf8')); if (Array.isArray(p.items)) { prevItems = p.items.filter((i) => i && i.titre && isHttp(i.lien) && !isNaN(new Date(i.date).getTime())); lists.push(prevItems); } } catch { /* fichier précédent illisible : on repart des flux */ }
   }
-  const items = merge(lists, now);
+  const items = stamp(merge(lists, now), prevItems, now, prevItems.length > 0);
   let n = 0;
   for (const it of items) {
     if (!it.image && it.direct && n < 25) { n++; it.image = await ogImage(it.lien); }

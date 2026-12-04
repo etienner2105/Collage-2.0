@@ -32,6 +32,18 @@ jobs:
           git show FETCH_HEAD:actualites.json > "$RUNNER_TEMP/prev/actualites.json" 2>/dev/null || cp actualites.json "$RUNNER_TEMP/prev/actualites.json"
       - name: Récupérer les actualités
         run: node scripts/fetch-news.mjs "$RUNNER_TEMP/actualites.json" "$RUNNER_TEMP/prev/actualites.json"
+      - name: Notifications push (si configurées)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          if [ -n "$VAPID_PRIVATE_KEY" ] && [ -n "$SUPABASE_SERVICE_KEY" ]; then
+            npm install --no-save --silent web-push
+            node scripts/send-push.mjs "$RUNNER_TEMP/actualites.json" "$RUNNER_TEMP/prev/actualites.json"
+          else echo "Push non configuré."; fi
       - name: Publier sur la branche data
         run: |
           set -e
