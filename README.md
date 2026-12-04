@@ -33,3 +33,10 @@ Chaque personne ouvre le site, saisit le code d'équipe une fois sur son apparei
 - L'historique ne peut ni être modifié ni effacé.
 - La clé `anon` de `config.js` est publique par conception. Ne mets jamais la clé `service_role` dans ce dépôt.
 - Pour changer le code : Authentication > Users, modifie le mot de passe du compte équipe. Les appareils déjà connectés le restent jusqu'à leur déconnexion.
+
+## Notifications d'actualités
+
+- Le robot GitHub (toutes les 3 h) marque chaque article avec `firstSeen` (première détection) et `notifiable` (publié dans les 48 h avant cette détection). Un vieil article redécouvert n'est jamais notifié, et le tout premier passage ne notifie rien.
+- Dans l'application, la cloche liste les articles `notifiable`. L'état « lu » est enregistré par prénom dans la table `reglages` (ligne `notif-<prénom>`) et se synchronise entre appareils. Aucune table nouvelle n'est nécessaire.
+- Notifications push (application fermée) : ajouter dans GitHub > Settings > Secrets and variables > Actions les secrets `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `VAPID_PRIVATE_KEY` (la clé publique est dans `config.js`). Puis, sur chaque appareil, cloche > « Activer les alertes ». Sur iPhone, installer d'abord l'application sur l'écran d'accueil (iOS 16.4 ou plus).
+- Événements du tableau de bord : saisis par l'équipe (lignes `evt-…` de `reglages`).
