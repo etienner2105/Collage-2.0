@@ -952,7 +952,8 @@ function emptyState(){
   return '<div class="empty"><h2>Aucun panneau pour l\'instant</h2><p>Ajoute chaque panneau d\'affichage libre où vous collez, avec son adresse et, pour calculer un ordre de passage, sa position.</p>'
    +w('<div class="row"><button type="button" class="btn primary" data-act="add-panel">'+icon('plus')+'Ajouter un panneau</button></div>')+'</div>';
 }
-function welcomeBlock(){
+function welcomeBlock(){ var ckc=''; try{ ckc=CK.chip(); }catch(e){} return ckc+welcomeBlock0(); }
+function welcomeBlock0(){
   var h=new Date().getHours(),g=h<5||h>=18?'Bonsoir':'Bonjour',nm=S.me.name,ps=posterStats(),n=unreadCount();
   var sub=ps.today?ps.today+(ps.today>1?' affiches collées':' affiche collée')+' aujourd\'hui par l\'équipe.':'Aucune affiche collée pour l\'instant aujourd\'hui.';
   if(n) sub+=' '+n+(n>1?' nouvelles actualités à lire.':' nouvelle actualité à lire.');
