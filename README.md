@@ -57,3 +57,9 @@ Règles : chaque donnée affiche sa source ; sondage, estimation et résultat of
 - **Données automatiques** : le workflow « Cockpit 27 » (toutes les 6 h, ou à la main dans l'onglet Actions) exécute `scripts/fetch-cockpit.mjs` : sondages (page Wikipédia de liste, à vérifier auprès de l'institut), résultats départementaux 2022 du ministère de l'Intérieur (data.gouv.fr, refusés s'ils ne correspondent pas aux résultats nationaux) et fond de carte. Le résultat est publié sur la branche `data` (`cockpit-auto.json`, `cockpit-geo.json`). Si une source échoue, l'ancien fichier est conservé. Le bloc « État des sources » de la rubrique montre ce qui a marché.
 - **Déclarations** : reprises de la veille d'actualités (catégorie « Interviews et déclarations »), avec leur source.
 - Le bouton « Actualiser » recharge les données publiées.
+
+## JEU 2027
+
+Onglet de jeux (menu « Présidentielle ») : quiz présidentiel (10 questions), mot mystère (6 erreurs maximum) et défi du jour (5 questions identiques pour toute l'équipe, renouvelées chaque jour, une seule partie par jour). Chaque réponse est expliquée. Les questions (`jeu.js`) sont factuelles et neutres ; pour en ajouter, respecter ce format et citer un fait vérifiable.
+
+Scores : chaque joueur a un seul document `jeu-<prénom>` dans les réglages (record par jeu, nombre de parties). Le classement additionne les trois records. Aucune autre donnée n'est lue ni modifiée.
