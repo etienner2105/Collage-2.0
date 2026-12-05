@@ -31,7 +31,7 @@ jobs:
           git fetch --depth=1 origin data || true
           git show FETCH_HEAD:actualites.json > "$RUNNER_TEMP/prev/actualites.json" 2>/dev/null || cp actualites.json "$RUNNER_TEMP/prev/actualites.json"
           git show FETCH_HEAD:archives.json > "$RUNNER_TEMP/prev/archives.json" 2>/dev/null || echo '{"items":[]}' > "$RUNNER_TEMP/prev/archives.json"
-          for f in cockpit-auto.json cockpit-geo.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/prev/$f" 2>/dev/null || true; done
+          for f in cockpit-auto.json cockpit-geo.json brief.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/prev/$f" 2>/dev/null || true; done
       - name: Récupérer les actualités
         run: node scripts/fetch-news.mjs "$RUNNER_TEMP/actualites.json" "$RUNNER_TEMP/prev/actualites.json" "$RUNNER_TEMP/archives.json" "$RUNNER_TEMP/prev/archives.json"
       - name: Notifications push (si configurées)
@@ -56,7 +56,7 @@ jobs:
           git rm -rf . -q
           cp "$RUNNER_TEMP/actualites.json" actualites.json
           if [ -f "$RUNNER_TEMP/archives.json" ]; then cp "$RUNNER_TEMP/archives.json" archives.json; else cp "$RUNNER_TEMP/prev/archives.json" archives.json; fi
-          for f in cockpit-auto.json cockpit-geo.json; do [ -s "$RUNNER_TEMP/prev/$f" ] && cp "$RUNNER_TEMP/prev/$f" "$f"; done || true
+          for f in cockpit-auto.json cockpit-geo.json brief.json; do [ -s "$RUNNER_TEMP/prev/$f" ] && cp "$RUNNER_TEMP/prev/$f" "$f"; done || true
           git add -A
           git commit -q -m "Actualités du $(date -u +%F' '%R) UTC"
           git push -f origin data-new:data
