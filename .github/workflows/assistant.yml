@@ -31,3 +31,15 @@ jobs:
         run: npx --yes supabase@latest secrets set ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" --project-ref "$SUPABASE_PROJECT_REF" --yes
       - name: Déployer la fonction
         run: npx --yes supabase@latest functions deploy assistant --project-ref "$SUPABASE_PROJECT_REF" --yes
+      - name: Contrôle - le projet déployé est celui de l'application
+        run: |
+          URL_HOST=$(grep -o 'https://[a-z0-9]*\.supabase\.co' config.js | head -1 | sed 's#https://##; s#\.supabase\.co##')
+          if [ "$URL_HOST" = "$SUPABASE_PROJECT_REF" ]; then echo "OK : identifiant du projet identique à celui de config.js"; else echo "ERREUR : SUPABASE_PROJECT_REF ne correspond pas au projet de config.js ($URL_HOST)"; exit 1; fi
+      - name: Contrôle - la fonction répond
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' config.js | head -1)
+          KEY=$(grep -o 'SUPABASE_ANON_KEY: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
+          CODE=$(curl -s -o /tmp/r.txt -w '%{http_code}' -X POST "$URL/functions/v1/assistant" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' -d '{"ping":true}')
+          echo "HTTP $CODE"; head -c 300 /tmp/r.txt | sed 's/eyJ[A-Za-z0-9._-]*/[jeton]/g'; echo
+          echo "::notice title=Réponse de la fonction::HTTP $CODE $(head -c 200 /tmp/r.txt | tr '\n' ' ')"
+          [ "$CODE" = "200" ] || [ "$CODE" = "401" ] || exit 1
