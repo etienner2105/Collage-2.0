@@ -78,7 +78,7 @@ export function extractSources(blocks: any[], refs: Record<string, any>) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: { ...CORS, "access-control-allow-headers": req.headers.get("access-control-request-headers") || CORS["access-control-allow-headers"], "access-control-max-age": "86400" } });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const url = Deno.env.get("SUPABASE_URL")!, anon = Deno.env.get("SUPABASE_ANON_KEY")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
