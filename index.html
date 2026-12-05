@@ -1212,7 +1212,7 @@ function asErrText(code,info){
   return {limit:'La limite quotidienne de questions est atteinte'+(info&&info.limit?' ('+info.limit+')':'')+'. Réessayez demain.',busy:'Le service d\'IA est saturé. Réessayez dans un instant.',config:'Le service d\'IA refuse la clé enregistrée côté serveur. L\'administrateur doit la vérifier.',timeout:'La réponse a pris trop de temps. Reformulez ou réessayez.',empty:'Le service d\'IA n\'a pas renvoyé de réponse. Réessayez.',upstream:'Le service d\'IA a rencontré une erreur. Réessayez plus tard.',auth:'Session expirée : reconnectez-vous.',not_configured:'L\'assistant n\'est pas encore configuré côté serveur.',bad_request:'Question invalide.'}[code]||'Connexion à l\'assistant impossible. Vérifiez votre réseau.';
 }
 async function asErrCode(er){
-  try{ if(er&&er.context&&er.context.json){ var j=await er.context.json(); return j&&j.error||'network'; } }catch(e){}
+  AS.detail=''; try{ if(er&&er.context&&er.context.json){ var j=await er.context.json(); AS.detail=j&&j.detail||''; return j&&j.error||'network'; } }catch(e){}
   return 'network';
 }
 async function asCheck(force){
@@ -1251,7 +1251,7 @@ async function asSend(text){
   var hist=c.msgs.slice(-10).map(function(m){ return {role:m.r==='u'?'user':'assistant',content:m.t}; });
   try{
     var r=await sb.functions.invoke('assistant',{body:{messages:hist,context:asContext(text)}});
-    if(r.error||!r.data||!r.data.answer){ var code=r.error?await asErrCode(r.error):(r.data&&r.data.error)||'upstream'; AS.err=asErrText(code,AS.info); if(code==='not_configured'||code==='auth'){ AS.status='idle'; } }
+    if(r.error||!r.data||!r.data.answer){ var code=r.error?await asErrCode(r.error):(r.data&&r.data.error)||'upstream'; AS.err=asErrText(code,AS.info)+(AS.detail?' Détail technique : '+AS.detail:''); if(code==='not_configured'||code==='auth'){ AS.status='idle'; } }
     else { c.msgs.push({r:'a',t:r.data.answer,sources:r.data.sources||[],at:Date.now(),date:r.data.date,truncated:!!r.data.truncated}); if(AS.info&&typeof r.data.remaining==='number') AS.info.remaining=r.data.remaining; }
   }catch(e){ AS.err=asErrText('network'); }
   AS.sending=false; asSave(); if(S.tab==='assistant') render(true);
