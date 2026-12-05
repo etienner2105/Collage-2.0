@@ -40,3 +40,19 @@ Chaque personne ouvre le site, saisit le code d'équipe une fois sur son apparei
 - Dans l'application, la cloche liste les articles `notifiable`. L'état « lu » est enregistré par prénom dans la table `reglages` (ligne `notif-<prénom>`) et se synchronise entre appareils. Aucune table nouvelle n'est nécessaire.
 - Notifications push (application fermée) : ajouter dans GitHub > Settings > Secrets and variables > Actions les secrets `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `VAPID_PRIVATE_KEY` (la clé publique est dans `config.js`). Puis, sur chaque appareil, cloche > « Activer les alertes ». Sur iPhone, installer d'abord l'application sur l'écran d'accueil (iOS 16.4 ou plus).
 - Événements du tableau de bord : saisis par l'équipe (lignes `evt-…` de `reglages`).
+
+## Archives, fiches d'actualité, graphique
+
+- Le robot déplace automatiquement vers `archives.json` (branche `data`) les actualités de plus de 30 jours. Rien n'est jamais supprimé. On peut aussi archiver ou restaurer une actualité à la main depuis sa fiche (ligne `news-archive` de `reglages`).
+- Chaque actualité s'ouvre dans une fiche : titre, date, source, image si disponible, résumé fourni par la source, nature de l'information (déclaration, information de presse, contexte politique, publication officielle) et lien vers l'article original. Les flux ne contiennent pas le texte complet : il n'est jamais inventé.
+- Le graphique des affiches collées n'utilise que les collages saisis (7, 14, 30 jours ou période personnalisée, total sur la période, détail d'un jour au toucher).
+
+## Assistant IA
+
+L'assistant appelle une fonction serveur Supabase (`supabase/functions/assistant`). La clé de l'API d'IA reste côté serveur (secret Supabase), jamais dans le navigateur. Tant que la fonction n'est pas déployée, la rubrique affiche « Assistant non connecté » : aucune réponse n'est simulée.
+
+Mise en route :
+1. Dans GitHub (Settings, Secrets and variables, Actions), ajouter `SUPABASE_ACCESS_TOKEN` (jeton personnel Supabase), `SUPABASE_PROJECT_REF` (identifiant du projet, la partie avant `.supabase.co`) et `ANTHROPIC_API_KEY`.
+2. Onglet Actions, lancer « Déployer l'assistant IA ».
+
+Garde-fous : réservé aux utilisateurs connectés, 40 questions par jour pour toute l'équipe (`ASSISTANT_DAILY_LIMIT`), réponses limitées à 1 200 jetons, 3 recherches web au plus par question, historique et contexte plafonnés. Les réponses citent leurs sources (actualités et fiches de l'application, pages web consultées) et distinguent faits, déclarations et analyses.

@@ -121,6 +121,20 @@ export function merge(lists, now = Date.now()) {
 // notifiable = l'article a été publié dans les NOTIFY_HOURS heures avant cette première détection (jamais un vieil article redécouvert),
 // et un fichier précédent existait (le tout premier passage ne notifie rien).
 export const NOTIFY_HOURS = 48;
+// Archives : une actualité de plus de ARCHIVE_DAYS jours quitte la liste principale et passe dans archives.json. Rien n'est jamais supprimé.
+export const ARCHIVE_DAYS = 30;
+export function splitArchive(items, archPrev, now = Date.now()) {
+  const limit = now - ARCHIVE_DAYS * 864e5;
+  const active = items.filter((i) => new Date(i.date).getTime() >= limit);
+  const byId = new Map();
+  for (const a of [...(archPrev || []), ...items.filter((i) => new Date(i.date).getTime() < limit)]) {
+    if (!a || !a.id || !a.titre || !isHttp(a.lien)) continue;
+    const { notifiable, ...rest } = a;
+    byId.set(a.id, { ...rest, archivedAt: a.archivedAt || new Date(now).toISOString() });
+  }
+  const archive = [...byId.values()].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5000);
+  return { active, archive };
+}
 export function stamp(items, prevItems, now = Date.now(), hasPrev = true) {
   const byId = new Map(), byTitle = new Map();
   for (const p of prevItems || []) { byId.set(p.id, p); byTitle.set(norm(p.titre || '').slice(0, 80), p); }
@@ -154,7 +168,7 @@ async function ogImage(url) {
 }
 
 async function main() {
-  const [out, prev] = process.argv.slice(2);
+  let [out, prev, archOut, archPrev] = process.argv.slice(2);
   if (!out) { console.error('Usage: node fetch-news.mjs <sortie.json> [précédent.json]'); process.exit(2); }
   const now = Date.now();
   const status = [];
@@ -176,7 +190,10 @@ async function main() {
   if (prev && fs.existsSync(prev)) {
     try { const p = JSON.parse(fs.readFileSync(prev, 'utf8')); if (Array.isArray(p.items)) { prevItems = p.items.filter((i) => i && i.titre && isHttp(i.lien) && !isNaN(new Date(i.date).getTime())); lists.push(prevItems); } } catch { /* fichier précédent illisible : on repart des flux */ }
   }
-  const items = stamp(merge(lists, now), prevItems, now, prevItems.length > 0);
+  let archOld = [];
+  if (archPrev && fs.existsSync(archPrev)) { try { const a = JSON.parse(fs.readFileSync(archPrev, 'utf8')); if (Array.isArray(a.items)) archOld = a.items; } catch { /* archives illisibles : on repart des flux, sans rien écraser si possible */ if (archOut) { console.error('archives.json précédent illisible : archives non mises à jour.'); archOut = ''; } } }
+  const stamped = stamp(merge(lists, now), prevItems, now, prevItems.length > 0);
+  const { active: items, archive } = splitArchive(stamped, archOld, now);
   let n = 0;
   for (const it of items) {
     if (!it.image && it.direct && n < 25) { n++; it.image = await ogImage(it.lien); }
@@ -184,7 +201,9 @@ async function main() {
   }
   const okCount = status.filter((s) => s.ok).length;
   if (okCount === 0 && prev && fs.existsSync(prev)) { console.error('Aucun flux joignable : on garde le fichier précédent.'); console.error(JSON.stringify(status)); process.exit(0); }
+  if (archOut) fs.writeFileSync(archOut, JSON.stringify({ generated: new Date(now).toISOString(), items: archive }, null, 1) + '\n');
   fs.writeFileSync(out, JSON.stringify({ generated: new Date(now).toISOString(), sources: status, items }, null, 1) + '\n');
+  console.log(`${archive.length} archivées,`);
   console.log(`${items.length} actualités, ${okCount}/${status.length} flux joignables`);
   for (const s of status) console.log(' -', s.ok ? 'OK ' : 'KO ', s.source, s.ok ? s.trouves : s.erreur);
 }
