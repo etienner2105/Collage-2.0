@@ -28,6 +28,6 @@ jobs:
             exit 1
           fi
       - name: Enregistrer la clé côté serveur
-        run: npx --yes supabase@latest secrets set ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" --project-ref "$SUPABASE_PROJECT_REF"
+        run: npx --yes supabase@latest secrets set ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" --project-ref "$SUPABASE_PROJECT_REF" --yes
       - name: Déployer la fonction
         run: npx --yes supabase@latest secrets set ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" --project-ref "$SUPABASE_PROJECT_REF" --yes
