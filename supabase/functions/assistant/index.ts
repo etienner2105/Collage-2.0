@@ -8,7 +8,8 @@ const CORS = {
   "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
   "access-control-allow-methods": "POST, OPTIONS",
 };
-const MODEL = Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-4-5";
+const MODEL = Deno.env.get("ASSISTANT_MODEL") || "claude-sonnet-5-5";
+const FALLBACK_MODELS = ["claude-sonnet-4-5", "claude-opus-5-5", "claude-haiku-5-5"];
 const DAILY_LIMIT = parseInt(Deno.env.get("ASSISTANT_DAILY_LIMIT") || "40", 10); // questions par jour pour toute l'équipe
 const MAX_TOKENS = parseInt(Deno.env.get("ASSISTANT_MAX_TOKENS") || "1200", 10);
 const MAX_SEARCHES = parseInt(Deno.env.get("ASSISTANT_MAX_SEARCHES") || "3", 10);
@@ -118,18 +119,23 @@ Deno.serve(async (req) => {
 
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const tools = MAX_SEARCHES > 0 ? [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_SEARCHES, user_location: { type: "approximate", country: "FR", timezone: "Europe/Paris" } }] : undefined;
+    const call = (model: string, withTools: boolean) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", signal: ctl.signal,
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, messages: msgs,
-        tools: MAX_SEARCHES > 0 ? [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_SEARCHES, user_location: { type: "approximate", country: "FR", timezone: "Europe/Paris" } }] : undefined,
-      }),
+      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, system: SYSTEM, messages: msgs, tools: withTools ? tools : undefined }),
     });
+    const errInfo = async (res: Response) => { const t = (await res.text()).slice(0, 400); let m = t; try { const j = JSON.parse(t); m = j?.error?.message || t; } catch { /* texte brut */ } return clip(m, 200); };
+    let r = await call(MODEL, true), detail = "";
+    // Outil de recherche non activé sur le compte : on répond sans recherche web plutôt que d'échouer.
+    if (!r.ok && r.status === 400 && tools) { detail = await errInfo(r); console.error("anthropic", r.status, detail); if (/web.?search|tool/i.test(detail)) r = await call(MODEL, false); }
+    // Modèle introuvable : repli sur un modèle de secours.
+    if (!r.ok && (r.status === 404 || /model/i.test(detail))) { const d2 = await errInfo(r); console.error("anthropic", r.status, d2); for (const m of FALLBACK_MODELS) { if (m === MODEL) continue; r = await call(m, true); if (!r.ok && r.status === 400) r = await call(m, false); if (r.ok) break; } }
     if (!r.ok) {
+      const d = await errInfo(r);
       const code = r.status === 429 || r.status === 529 ? "busy" : r.status === 401 || r.status === 403 ? "config" : "upstream";
-      console.error("anthropic", r.status, (await r.text()).slice(0, 300));
-      return json({ error: code }, 502);
+      console.error("anthropic", r.status, d);
+      return json({ error: code, detail: `Anthropic ${r.status} : ${d}` }, 502);
     }
     const data = await r.json();
     const { text, sources } = extractSources(data.content || [], refs);
@@ -137,6 +143,6 @@ Deno.serve(async (req) => {
     return json({ answer: text.trim(), sources, date: new Date().toISOString(), remaining: Math.max(0, DAILY_LIMIT - used - 1), truncated: data.stop_reason === "max_tokens" });
   } catch (e) {
     console.error("assistant", String(e));
-    return json({ error: (e as Error).name === "AbortError" ? "timeout" : "upstream" }, 502);
+    return json({ error: (e as Error).name === "AbortError" ? "timeout" : "upstream", detail: clip(String(e), 160) }, 502);
   } finally { clearTimeout(timer); }
 });
