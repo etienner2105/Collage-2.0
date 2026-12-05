@@ -1213,7 +1213,12 @@ async function asCheck(force){
   if(AS.status==='checking'||(AS.status!=='idle'&&!force)) return;
   AS.status='checking'; if(S.tab==='assistant') render(true);
   try{
-    var r=await sb.functions.invoke('assistant',{body:{ping:true}});
+var session=await sb.auth.getSession();
+var token=session.data&&session.data.session&&session.data.session.access_token;
+var r=await sb.functions.invoke('assistant',{
+  body:{ping:true},
+  headers:token?{Authorization:'Bearer '+token}:{}
+});
     if(r.error){ var c=await asErrCode(r.error); AS.status='off'; AS.reason=c==='network'?'absent':c; }
     else if(r.data&&r.data.ok&&r.data.configured){ AS.status='on'; AS.info=r.data; }
     else { AS.status='off'; AS.reason='not_configured'; AS.info=r.data; }
