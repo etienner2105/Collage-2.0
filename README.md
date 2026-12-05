@@ -63,9 +63,3 @@ Règles : chaque donnée affiche sa source ; sondage, estimation et résultat of
 Onglet de jeux (menu « Présidentielle ») : quiz présidentiel (10 questions), mot mystère (6 erreurs maximum) et défi du jour (5 questions identiques pour toute l'équipe, renouvelées chaque jour, une seule partie par jour). Chaque réponse est expliquée. Les questions (`jeu.js`) sont factuelles et neutres ; pour en ajouter, respecter ce format et citer un fait vérifiable.
 
 Scores : chaque joueur a un seul document `jeu-<prénom>` dans les réglages (record par jeu, nombre de parties). Le classement additionne les trois records. Aucune autre donnée n'est lue ni modifiée.
-
-## BRIEF 2027
-
-Rubrique éditoriale (menu « Présidentielle ») : « À retenir aujourd'hui », 3 à 5 informations importantes du moment (David Lisnard, actualité politique, présidentielle 2027, institutions) et chronologie filtrable. Chaque carte donne le titre, l'extrait fourni par le média, la date, la source et le lien vers l'article original.
-
-Le workflow « Brief 2027 » (toutes les 2 heures, ou à la main dans l'onglet Actions) exécute `scripts/fetch-brief.mjs` : flux RSS publics de la presse politique, publiés sur la branche `data` (`brief.json`). Le choix de l'essentiel repose sur la fraîcheur, le nombre de médias qui traitent le sujet et la thématique ; la « nature » (information, déclaration, commentaire) est un classement automatique d'après le titre et l'adresse. Rien n'est réécrit ni inventé par l'application. Le bouton « Actualiser » recharge le Brief et les actualités suivies.
