@@ -305,7 +305,7 @@ svg.wk text.v{fill:var(--fg); font-weight:600}
 .panel,.card,.tile,.stop{box-shadow:var(--shadow)}
 .btn{transition:border-color .15s}
 .btn:hover{border-color:var(--accent)}
-.home-phrase{margin:0 0 14px;font:700 1.15rem/1.3 var(--font-display);color:var(--accent);letter-spacing:.01em}
+.home-phrase{text-align:center;margin:0 0 14px;font:700 1.15rem/1.3 var(--font-display);color:var(--accent);letter-spacing:.01em}
 :root[data-theme="dark"] .home-phrase{color:var(--gold)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .home-phrase{color:var(--gold)}}
 .hero{background:linear-gradient(125deg,var(--navy-deep),var(--navy) 60%,var(--navy2)); color:var(--on-navy); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px; border-bottom:3px solid var(--gold)}
@@ -955,7 +955,7 @@ function emptyState(){
   return '<div class="empty"><h2>Aucun panneau pour l\'instant</h2><p>Ajoute chaque panneau d\'affichage libre où vous collez, avec son adresse et, pour calculer un ordre de passage, sa position.</p>'
    +w('<div class="row"><button type="button" class="btn primary" data-act="add-panel">'+icon('plus')+'Ajouter un panneau</button></div>')+'</div>';
 }
-function welcomeBlock(){ var ckc=''; try{ ckc=CK.chip(); }catch(e){} return ckc+'<p class="home-phrase">Il se passe quelque chose.</p>'+welcomeBlock0(); }
+function welcomeBlock(){ var ckc=''; try{ ckc=CK.chip(); }catch(e){} return ckc+'<p class="home-phrase">« Il se passe quelque chose. »</p>'+welcomeBlock0(); }
 function welcomeBlock0(){
   var h=new Date().getHours(),g=h<5||h>=18?'Bonsoir':'Bonjour',nm=S.me.name,ps=posterStats(),n=unreadCount();
   var sub=ps.today?ps.today+(ps.today>1?' affiches collées':' affiche collée')+' aujourd\'hui par l\'équipe.':'Aucune affiche collée pour l\'instant aujourd\'hui.';
