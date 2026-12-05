@@ -56,3 +56,12 @@ Mise en route :
 2. Onglet Actions, lancer « Déployer l'assistant IA ».
 
 Garde-fous : réservé aux utilisateurs connectés, 40 questions par jour pour toute l'équipe (`ASSISTANT_DAILY_LIMIT`), réponses limitées à 1 200 jetons, 3 recherches web au plus par question, historique et contexte plafonnés. Les réponses citent leurs sources (actualités et fiches de l'application, pages web consultées) et distinguent faits, déclarations et analyses.
+
+## Mode terrain
+
+- Accès : gros bouton « Mode terrain » sur l'accueil, onglet central doré dans le menu mobile, rubrique « Terrain » du menu latéral.
+- Carte plein écran avec les couleurs d'état habituelles. Toucher un point ouvre la fiche rapide : Collé (avec compteur), Conforme / À contrôler / Décollé / Recouvert en un geste, commentaire, photo (appareil photo ou import), date et heure modifiables.
+- « Autour de moi » trie les panneaux par distance. La position n'est demandée qu'à ce moment-là.
+- Même base que le reste de l'application (aucune table ajoutée) : chaque saisie devient une intervention visible dans Carte, Panneaux, Statistiques et fil d'historique, et se synchronise en direct.
+- Photos : réduites à 1000 px, enregistrées dans `reglages` sous `photo-<panneau>-<id>`, chargées à l'ouverture d'un panneau (jamais avec les listes). Les anciennes photos restent consultables.
+- Hors connexion : les données déjà chargées restent lisibles, les saisies attendent dans la file de l'appareil (indicateur « Hors connexion · n en attente », détail au toucher), puis partent seules au retour du réseau. Chaque saisie a un identifiant unique : un renvoi ne crée pas de doublon. Les fonds de carte déjà vus sont gardés.
