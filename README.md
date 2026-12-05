@@ -56,3 +56,14 @@ Mise en route :
 2. Onglet Actions, lancer « Déployer l'assistant IA ».
 
 Garde-fous : réservé aux utilisateurs connectés, 40 questions par jour pour toute l'équipe (`ASSISTANT_DAILY_LIMIT`), réponses limitées à 1 200 jetons, 3 recherches web au plus par question, historique et contexte plafonnés. Les réponses citent leurs sources (actualités et fiches de l'application, pages web consultées) et distinguent faits, déclarations et analyses.
+
+## Cockpit 27 (présidentielle 2027)
+
+Rubrique complémentaire (menu « Présidentielle ») : compte à rebours, sondages, frise chronologique, déclarations publiques, statistiques électorales, carte de France. Chaque module a sa page de détail, ses filtres (date, institut, scénario, période) et des graphiques dont les valeurs se consultent au toucher ou au survol.
+
+Règles : chaque donnée affiche sa source ; sondage, estimation et résultat officiel portent un badge distinct ; une donnée absente ou non vérifiée est affichée « indisponible », jamais complétée de mémoire. Pas de bloc « Actualités du jour ».
+
+- **Déjà dans l'application (vérifié, source citée)** : dates du scrutin (18 avril et 2 mai 2027, service-public.gouv.fr), un sondage Ifop pour LCI (sans ses valeurs), résultats nationaux 2022 et 2017 partiels.
+- **Données automatiques** : le workflow « Cockpit 27 » (toutes les 6 h, ou à la main dans l'onglet Actions) exécute `scripts/fetch-cockpit.mjs` : sondages (page Wikipédia de liste, à vérifier auprès de l'institut), résultats départementaux 2022 du ministère de l'Intérieur (data.gouv.fr, refusés s'ils ne correspondent pas aux résultats nationaux) et fond de carte. Le résultat est publié sur la branche `data` (`cockpit-auto.json`, `cockpit-geo.json`). Si une source échoue, l'ancien fichier est conservé. Le bloc « État des sources » de la rubrique montre ce qui a marché.
+- **Déclarations** : reprises de la veille d'actualités (catégorie « Interviews et déclarations »), avec leur source.
+- Le bouton « Actualiser » recharge les données publiées.

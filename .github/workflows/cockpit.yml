@@ -1,0 +1,58 @@
+name: Cockpit 27
+
+# Récupère les données publiques du Cockpit 27 (sondages, résultats départementaux officiels, fond de carte),
+# les contrôle, puis les publie sur la branche « data » à côté des actualités. Rien n'est écrit si une source échoue :
+# le fichier précédent est conservé et l'application affiche « indisponible » pour ce qui manque.
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cockpit
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Récupérer les données
+        run: node scripts/fetch-cockpit.mjs "$RUNNER_TEMP/out"
+      - name: Fusionner avec la branche data
+        run: |
+          set -e
+          git fetch --depth=1 origin data
+          mkdir -p "$RUNNER_TEMP/keep"
+          for f in $(git ls-tree --name-only FETCH_HEAD); do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/keep/$f"; done
+          # un fichier du robot cockpit n'écrase l'ancien que s'il contient quelque chose
+          node -e "
+            const fs=require('fs'),o=process.env.RUNNER_TEMP+'/out/',k=process.env.RUNNER_TEMP+'/keep/';
+            const old=fs.existsSync(k+'cockpit-auto.json')?JSON.parse(fs.readFileSync(k+'cockpit-auto.json','utf8')):null;
+            const n=JSON.parse(fs.readFileSync(o+'cockpit-auto.json','utf8'));
+            if(old){ if(!n.sondages.length&&old.sondages&&old.sondages.length){ n.sondages=old.sondages; n.statuts.push({module:'sondages',ok:true,note:'valeurs précédentes conservées'}); }
+              for(const key of ['2022-t1','2022-t2']) if(!n.departements[key]&&old.departements&&old.departements[key]) n.departements[key]=old.departements[key]; }
+            fs.writeFileSync(o+'cockpit-auto.json',JSON.stringify(n)+'\n');
+            if(!fs.existsSync(o+'cockpit-geo.json')&&fs.existsSync(k+'cockpit-geo.json')) fs.copyFileSync(k+'cockpit-geo.json',o+'cockpit-geo.json');
+          "
+      - name: Publier sur la branche data
+        run: |
+          set -e
+          git config user.name "dl2027-cockpit"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data-new
+          git rm -rf . -q
+          cp "$RUNNER_TEMP"/keep/* . 2>/dev/null || true
+          cp "$RUNNER_TEMP"/out/cockpit-*.json .
+          git add -A
+          git commit -q -m "Cockpit 27 du $(date -u +%F' '%R) UTC"
+          git push -f origin data-new:data

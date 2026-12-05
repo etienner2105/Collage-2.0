@@ -1,6 +1,6 @@
 // Garde l'application disponible sans réseau. Les pages se mettent à jour au rechargement suivant.
-var CACHE = 'dl2027-v4';
-var FILES = ['./', 'index.html', 'manifest.webmanifest', 'config.js', 'documentation.js', 'actualites.json', 'archives.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+var CACHE = 'dl2027-v5';
+var FILES = ['./', 'index.html', 'manifest.webmanifest', 'config.js', 'documentation.js', 'cockpit.js', 'actualites.json', 'archives.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
