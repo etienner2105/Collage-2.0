@@ -1221,7 +1221,7 @@ var r=await sb.functions.invoke('assistant',{
   body:{ping:true},
   headers:token?{Authorization:'Bearer '+token}:{}
 });
-    if(r.error){ var c=await asErrCode(r.error); AS.status='off'; AS.reason=c==='network'?'absent':c; }
+    if(r.error){ AS.diag=''; try{ var cx=r.error.context; if(cx&&cx.status){ var tx=''; try{ tx=await cx.clone().text(); }catch(e2){} AS.diag='HTTP '+cx.status+(tx?' — '+tx.replace(/\s+/g,' ').slice(0,140):''); } else AS.diag=String(r.error.name||'')+(r.error.message?' : '+String(r.error.message).slice(0,120):''); }catch(e3){} var c=await asErrCode(r.error); AS.status='off'; AS.reason=c==='network'?'absent':c; }
     else if(r.data&&r.data.ok&&r.data.configured){ AS.status='on'; AS.info=r.data; }
     else { AS.status='off'; AS.reason='not_configured'; AS.info=r.data; }
   }catch(e){ AS.status='off'; AS.reason='absent'; }
@@ -1276,7 +1276,7 @@ function viewAssistant(){
   else if(!on){
     status='<div class="panel as-off"><h3>'+icon('bot')+' Assistant non connecté</h3><p style="margin:0">'+(AS.reason==='not_configured'?'La fonction serveur est en place, mais la clé du service d\'intelligence artificielle n\'est pas encore enregistrée.':'Aucun service d\'intelligence artificielle n\'est connecté pour le moment. DL 2027 ne simule pas de réponses : l\'assistant restera désactivé tant qu\'il n\'est pas relié à un vrai service.')+'</p>'
       +'<ol class="steps"><li>Dans GitHub (Settings, Secrets and variables, Actions), ajoutez <b>SUPABASE_ACCESS_TOKEN</b>, <b>SUPABASE_PROJECT_REF</b> et <b>ANTHROPIC_API_KEY</b>.</li><li>Dans l\'onglet Actions, lancez « Déployer l\'assistant IA ».</li><li>Revenez ici et vérifiez à nouveau.</li></ol>'
-      +'<div class="row"><button type="button" class="btn small" data-act="as-recheck">Vérifier à nouveau</button></div></div>';
+      +(AS.diag?'<p class="hint" style="margin:0">Diagnostic technique : <code>'+esc(AS.diag)+'</code></p>':'')+'<div class="row"><button type="button" class="btn small" data-act="as-recheck">Vérifier à nouveau</button></div></div>';
   }
   var hist='<aside class="as-hist'+(AS.hist?' open':'')+'"><button type="button" class="btn small primary" data-act="as-new">'+icon('plus')+'Nouvelle conversation</button><div class="as-list">'
     +(convs.length?convs.map(function(c){ var d=AS.del===c.id;
