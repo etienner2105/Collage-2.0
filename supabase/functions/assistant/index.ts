@@ -84,7 +84,8 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   // Seul un utilisateur connecté (le compte d'équipe) peut interroger l'assistant.
   const auth = req.headers.get("authorization") || "";
-  const user = await createClient(url, anon, { global: { headers: { authorization: auth } } }).auth.getUser();
+  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  const user = token ? await createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } }).auth.getUser(token) : { error: true, data: null } as any;
   if (user.error || !user.data?.user?.email) return json({ error: "auth" }, 401);
 
   let body: any;
