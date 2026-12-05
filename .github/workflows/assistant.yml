@@ -43,3 +43,9 @@ jobs:
           echo "HTTP $CODE"; head -c 300 /tmp/r.txt | sed 's/eyJ[A-Za-z0-9._-]*/[jeton]/g'; echo
           echo "::notice title=Réponse de la fonction::HTTP $CODE $(head -c 200 /tmp/r.txt | tr '\n' ' ')"
           [ "$CODE" = "200" ] || [ "$CODE" = "401" ] || exit 1
+      - name: Contrôle - autorisation du navigateur (CORS)
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' config.js | head -1)
+          curl -s -i -X OPTIONS "$URL/functions/v1/assistant" -H 'Origin: https://etienner2105.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,apikey,content-type,x-client-info,x-supabase-api-version' > /tmp/o.txt
+          head -1 /tmp/o.txt; grep -i '^access-control' /tmp/o.txt
+          echo "::notice title=CORS::$(head -1 /tmp/o.txt | tr -d '\r') $(grep -i '^access-control-allow-headers' /tmp/o.txt | tr -d '\r')"
