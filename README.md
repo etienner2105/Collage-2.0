@@ -47,16 +47,6 @@ Chaque personne ouvre le site, saisit le code d'équipe une fois sur son apparei
 - Chaque actualité s'ouvre dans une fiche : titre, date, source, image si disponible, résumé fourni par la source, nature de l'information (déclaration, information de presse, contexte politique, publication officielle) et lien vers l'article original. Les flux ne contiennent pas le texte complet : il n'est jamais inventé.
 - Le graphique des affiches collées n'utilise que les collages saisis (7, 14, 30 jours ou période personnalisée, total sur la période, détail d'un jour au toucher).
 
-## Assistant IA
-
-L'assistant appelle une fonction serveur Supabase (`supabase/functions/assistant`). La clé de l'API d'IA reste côté serveur (secret Supabase), jamais dans le navigateur. Tant que la fonction n'est pas déployée, la rubrique affiche « Assistant non connecté » : aucune réponse n'est simulée.
-
-Mise en route :
-1. Dans GitHub (Settings, Secrets and variables, Actions), ajouter `SUPABASE_ACCESS_TOKEN` (jeton personnel Supabase), `SUPABASE_PROJECT_REF` (identifiant du projet, la partie avant `.supabase.co`) et `ANTHROPIC_API_KEY`.
-2. Onglet Actions, lancer « Déployer l'assistant IA ».
-
-Garde-fous : réservé aux utilisateurs connectés, 40 questions par jour pour toute l'équipe (`ASSISTANT_DAILY_LIMIT`), réponses limitées à 1 200 jetons, 3 recherches web au plus par question, historique et contexte plafonnés. Les réponses citent leurs sources (actualités et fiches de l'application, pages web consultées) et distinguent faits, déclarations et analyses.
-
 ## Cockpit 27 (présidentielle 2027)
 
 Rubrique complémentaire (menu « Présidentielle ») : compte à rebours, sondages, frise chronologique, déclarations publiques, statistiques électorales, carte de France. Chaque module a sa page de détail, ses filtres (date, institut, scénario, période) et des graphiques dont les valeurs se consultent au toucher ou au survol.
