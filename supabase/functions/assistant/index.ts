@@ -125,7 +125,9 @@ Deno.serve(async (req) => {
       headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ model, max_tokens: MAX_TOKENS, system: SYSTEM, messages: msgs, tools: withTools ? tools : undefined }),
     });
-    const errInfo = async (res: Response) => { const t = (await res.text()).slice(0, 400); let m = t; try { const j = JSON.parse(t); m = j?.error?.message || t; } catch { /* texte brut */ } return clip(m, 200); };
+    const seenErr = new WeakMap<Response, string>();
+    const errInfo = async (res: Response) => { const known = seenErr.get(res); if (known !== undefined) return known; const out = await errInfo0(res); seenErr.set(res, out); return out; };
+    const errInfo0 = async (res: Response) => { const t = (await res.text()).slice(0, 400); let m = t; try { const j = JSON.parse(t); m = j?.error?.message || t; } catch { /* texte brut */ } return clip(m, 200); };
     let r = await call(MODEL, true), detail = "";
     // Outil de recherche non activé sur le compte : on répond sans recherche web plutôt que d'échouer.
     if (!r.ok && r.status === 400 && tools) { detail = await errInfo(r); console.error("anthropic", r.status, detail); if (/web.?search|tool/i.test(detail)) r = await call(MODEL, false); }
