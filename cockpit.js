@@ -235,6 +235,20 @@
     var t = d.candidats.slice().sort(function (x, y) { return y.voix - x.voix; }).slice(0, 5);
     return '<b>' + $e(CK.dep + ' · ' + d.nom) + '</b> — ' + nb(d.exprimes) + ' exprimés' + (d.inscrits ? ' · ' + nb(d.inscrits) + ' inscrits' : '') + (d.abstentions != null && d.inscrits ? ' · abstention ' + pc(d.abstentions / d.inscrits * 100) : '') + '<br>' + t.map(function (c) { return $e(c.nom) + ' ' + pc(c.voix / d.exprimes * 100) + ' (' + nb(c.voix) + ' voix)'; }).join(' · ');
   }
+  CK.context = function (q) {
+    if (!/sond|vote|elec|presidentielle|2027|2022|2017|resultat|score|candidat|tour|date|departement|scrutin|campagne/.test(A().fold(q))) return [];
+    var out = [], pct = function (v) { return String(v).replace('.', ',') + ' %'; };
+    out.push({ kind: 'date officielle', titre: 'Dates du scrutin présidentiel 2027', date: '2026-07-02', texte: '1er tour le 18 avril 2027, 2nd tour le 2 mai 2027 (fixés par le Conseil des ministres du 1er juillet 2026 ; certains territoires d\'outre-mer et les Français de l\'étranger votent le samedi précédent). Dates limites de parrainages et de campagne : non publiées dans les sources vérifiées.', source: SRC.sp.nom, url: SRC.sp.url });
+    polls().slice(0, 6).forEach(function (p) {
+      var v = p.mesures.slice().sort(function (a, b) { return b.valeur - a.valeur; }).map(function (m) { return m.candidat + ' ' + pct(m.valeur); }).join(', ');
+      out.push({ kind: 'sondage', titre: 'Sondage ' + p.institut + (p.commanditaire ? ' / ' + p.commanditaire : ''), date: p.date, texte: (p.scenario ? 'Scénario « ' + p.scenario + ' » : ' : '') + (v || p.note || 'valeurs non disponibles') + '. Échantillon : ' + (p.echantillon || 'non indiqué') + (p.marge ? ', marge d\'erreur ' + p.marge : '') + '. Intention de vote, pas une prévision.', source: p.source && p.source.nom, url: p.source && p.source.url });
+    });
+    ['2022-t1', '2022-t2', '2017-t2'].forEach(function (id) {
+      var h = histOf(id); if (!h) return;
+      out.push({ kind: 'résultat officiel', titre: h.titre, date: '', texte: h.rows.slice(0, 6).map(function (r) { return r[0] + ' ' + pct(r[1]); }).join(', ') + (h.abst ? '. ' + h.abst : ''), source: h.src && h.src.nom, url: h.src && h.src.url });
+    });
+    return out.slice(0, 14);
+  };
   CK.view = function () {
     CK.load(); try { A().loadArch(); } catch (e) { }
     var m = CK.mod;
