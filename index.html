@@ -1005,7 +1005,7 @@ function viewTableau(){
   var per='<div class="panel"><h3>Interventions par personne</h3>'+hbars(people,'Aucune intervention enregistrée.')+'</div>';
   var recent=S.inter.filter(function(e){return !e.campagne||e.campagne===S.camp;}).sort(function(a,b){return new Date(b.at)-new Date(a.at);}).slice(0,6);
   var rec='<div class="panel"><div class="sec-head"><h3>'+icon('history')+'Dernières interventions</h3></div>'+(recent.length?feed(recent):'<p class="muted" style="margin:0">Rien pour l\'instant.</p>')+'</div>';
-  return welcomeBlock()+hero+tiles+'<div class="dash-grid">'+rec+newsMini()+'</div><div class="dash-grid">'+eventsMini()+wk+'</div><div class="charts">'+state+cov+per+'</div>';
+  return welcomeBlock()+hero+tiles+'<div class="dash-grid">'+newsMini()+eventsMini()+'</div>'+wk+'<div class="charts">'+state+cov+per+'</div>'+rec;
 }
 function feed(list){
   return '<ul class="feed">'+list.map(function(e){
