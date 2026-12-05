@@ -111,7 +111,7 @@
   }
 
   /* ---------- vues ---------- */
-  function head(t, sub) { return '<div class="ck-head"><button type="button" class="ck-back" data-act="ck" data-a="home">← Cockpit 27</button><h2>' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'; }
+  function head(t, sub) { return '<div class="ck-head"><button type="button" class="ck-back" data-act="ck" data-a="home">← Cockpit</button><h2>' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'; }
   function empty(t) { return '<div class="ck-empty"><b>Données indisponibles</b><span>' + t + '</span></div>'; }
   function fresh() {
     var a = CK.auto;
@@ -239,7 +239,7 @@
     var e = ELECTIONS[0], j = daysTo(e.date), e2 = ELECTIONS[1], j2 = daysTo(e2.date);
     if (j2 < 0) return '';
     var big = j > 0 ? 'J-' + j : j === 0 ? 'Jour J' : 'J-' + j2, lab = j >= 0 ? '1er tour le ' + fd(e.date) : '2nd tour le ' + fd(e2.date);
-    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="' + big.replace('J-', '') + ' jours avant la présidentielle. Ouvrir Cockpit 27"><b data-ck-cd="' + (j >= 0 ? e.date : e2.date) + '">' + big + '</b><span><i>Présidentielle 2027</i>' + lab + '</span><em aria-hidden="true">Cockpit 27 →</em></button>';
+    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="' + big.replace('J-', '') + ' jours avant la présidentielle. Ouvrir Cockpit"><b data-ck-cd="' + (j >= 0 ? e.date : e2.date) + '">' + big + '</b><span><i>Présidentielle 2027</i>' + lab + '</span><em aria-hidden="true">Cockpit →</em></button>';
   };
   CK.view = function () {
     CK.load(); try { A().loadArch(); } catch (e) { }

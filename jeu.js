@@ -94,11 +94,11 @@
     else { var last = JEU.lastWord, pool = W.filter(function (w) { return w[0] !== last; }), w = pool[Math.floor(Math.random() * pool.length)]; JEU.lastWord = w[0]; JEU.g = { kind: 'mot', word: w[0], hint: w[1], got: [], bad: 0, done: false }; }
     JEU.v = 'play';
   }
-  var head = function (t, sub) { return '<div class="jx-top"><button type="button" class="jx-back" data-act="jeu" data-a="home">← JEU 2027</button></div>' + (t ? '<h2 class="jx-h">' + t + '</h2>' : '') + (sub ? '<p class="jx-sub">' + sub + '</p>' : ''); };
+  var head = function (t, sub) { return '<div class="jx-top"><button type="button" class="jx-back" data-act="jeu" data-a="home">← Jeux</button></div>' + (t ? '<h2 class="jx-h">' + t + '</h2>' : '') + (sub ? '<p class="jx-sub">' + sub + '</p>' : ''); };
   function home() {
     var m = mine(), rk = all(), pos = rk.map(function (x) { return x.id; }).indexOf(myId()), dd = dailyDone();
     var card = function (cls, ic, ti, desc, rec, a, extra) { return '<button type="button" class="jx-card ' + cls + '" data-act="jeu" data-a="' + a + '"' + (extra || '') + '><span class="jx-ic">' + ic + '</span><b>' + ti + '</b><span>' + desc + '</span><i>' + rec + '</i></button>'; };
-    return '<div class="jx-hero"><span class="jx-kick">JEU 2027</span><h2>Jouez, apprenez, battez l\'équipe.</h2><p>Politique française, Ve République, présidentielle 2027 et David Lisnard. Parties rapides, réponses expliquées.</p>'
+    return '<div class="jx-hero"><span class="jx-kick">Jeux</span><h2>Jouez, apprenez, battez l\'équipe.</h2><p>Politique française, Ve République, présidentielle 2027 et David Lisnard. Parties rapides, réponses expliquées.</p>'
       + '<div class="jx-stats"><div><b>' + ((m.quiz && m.quiz.best || 0) + (m.mot && m.mot.best || 0) + (m.daily && m.daily.best || 0)) + '</b><span>Mes records</span></div><div><b>' + (pos >= 0 ? (pos + 1) + (pos === 0 ? 'er' : 'e') : '—') + '</b><span>Classement</span></div><div><b>' + ((m.quiz && m.quiz.games || 0) + (m.mot && m.mot.games || 0) + (m.daily && m.daily.games || 0)) + '</b><span>Parties</span></div></div></div>'
       + (canSave() ? '' : '<div class="jx-note">Les scores ne sont pas enregistrés (' + (me() ? 'accès en lecture seule' : 'prénom non renseigné') + '). Vous pouvez quand même jouer.</div>')
       + '<div class="jx-cards">'
