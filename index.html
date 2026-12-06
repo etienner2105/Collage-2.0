@@ -10,6 +10,7 @@
 <script src="documentation.js"></script>
 <script src="cockpit.js"></script>
 <script src="jeu.js"></script>
+<script src="widgets.js"></script>
 <meta name="theme-color" content="#1d257a">
 <script>try{var t=localStorage.getItem("dl2027-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -936,7 +937,7 @@ function emptyState(){
   return '<div class="empty"><h2>Aucun panneau pour l\'instant</h2><p>Ajoute chaque panneau d\'affichage libre où vous collez, avec son adresse et, pour calculer un ordre de passage, sa position.</p>'
    +w('<div class="row"><button type="button" class="btn primary" data-act="add-panel">'+icon('plus')+'Ajouter un panneau</button></div>')+'</div>';
 }
-function welcomeBlock(){ var ckc=''; try{ ckc=CK.chip(); }catch(e){} return ckc+'<p class="home-phrase">« Il se passe quelque chose. »</p>'+welcomeBlock0(); }
+function welcomeBlock(){ var ckc=''; try{ ckc=CK.chip(); }catch(e){} return ckc+'<p class="home-phrase">« Il se passe quelque chose. »</p>'+welcomeBlock0()+(window.WG?WG.view():''); }
 function welcomeBlock0(){
   var h=new Date().getHours(),g=h<5||h>=18?'Bonsoir':'Bonjour',nm=S.me.name,ps=posterStats(),n=unreadCount();
   var sub=ps.today?ps.today+(ps.today>1?' affiches collées':' affiche collée')+' aujourd\'hui par l\'équipe.':'Aucune affiche collée pour l\'instant aujourd\'hui.';
@@ -1669,6 +1670,7 @@ document.addEventListener('click',function(ev){
   var a=b.dataset.act,id=b.dataset.id;
   if(a==='ck') return CK.act(b);
   if(a==='jeu') return JEU.act(b);
+  if(a==='wg') return WG.act(b);
   if(a==='bell'){ if(S.pop==='bell') return closePop(); return openPop('bell'); }
   if(a==='more') return openPop('more');
   if(a==='pop-close') return closePop();
@@ -1819,7 +1821,7 @@ document.addEventListener('submit',function(e){
       .then(function(){ closeSheet(); toast(old?'Panneau modifié':'Panneau ajouté'); }).catch(function(x){ err.textContent='Enregistrement impossible. Réessaie.'; fail(x); });
   }
 });
-window.CKAPI={put:put,slug:slug,get S(){return S;},render:render,newsItems:newsItems,archiveItems:archiveItems,loadArch:loadArch,fold:fold,webUrl:webUrl};
+window.CKAPI={upcomingEvents:upcomingEvents,put:put,slug:slug,get S(){return S;},render:render,newsItems:newsItems,archiveItems:archiveItems,loadArch:loadArch,fold:fold,webUrl:webUrl};
 window.addEventListener('hashchange',function(){ var h=location.hash.replace('#',''); if(TABS.indexOf(h)>=0&&h!==S.tab){ S.tab=h; render(); } });
 
 (function(){ var h=''; try{ h=location.hash.replace('#',''); }catch(e){} if(TABS.indexOf(h)>=0) S.tab=h; })();
