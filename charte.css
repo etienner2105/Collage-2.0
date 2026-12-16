@@ -1,0 +1,83 @@
+/* Charte « L'espoir » — bleu indigo électrique, orange doré, typographie Lexend large et grasse, motif alvéolaire.
+   Feuille d'habillage : elle ne change ni le contenu, ni les fonctionnalités, ni l'organisation. */
+html body{background:var(--page);background-attachment:scroll;font-weight:400}
+html body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--hex);background-size:56px 98px;-webkit-mask-image:radial-gradient(ellipse at 50% 38%,rgba(0,0,0,.35),#000 85%);mask-image:radial-gradient(ellipse at 50% 38%,rgba(0,0,0,.35),#000 85%)}
+::selection{background:#f1a257;color:#17157a}
+html :focus-visible{outline:3px solid #f6d77d;outline-offset:2px}
+
+/* typographie : large, géométrique, très grasse pour les titres */
+h1,h2,h3,.brand,.wm b,.tile b,.hero-grid b{font-family:var(--font-display);font-weight:800;letter-spacing:-.005em}
+h2{font-weight:800}.welcome h2{font-weight:800}
+.wm b{letter-spacing:.06em;font-weight:900}
+.wm small,.nav-label{font-weight:600;letter-spacing:.18em}
+.wm small{background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,.btn,.chip{font-family:var(--font-body)}
+.btn,.chip,.tabbar button,#nav button{font-weight:600}
+
+/* slogan : L'ESPOIR en dégradé orange → or, comme sur la référence */
+html body .home-phrase{font:900 clamp(2.1rem,9.5vw,3.5rem)/1.02 var(--font-display);text-transform:uppercase;letter-spacing:.012em;margin:4px 0 16px;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 18px rgba(24,21,120,.35))}
+html[data-theme="light"] body .home-phrase{filter:drop-shadow(0 4px 10px rgba(241,162,87,.25))}
+html[data-theme="light"] body .home-phrase{background:linear-gradient(95deg,#e8832a,#f1a257 55%,#f3c25c);-webkit-background-clip:text;background-clip:text}
+.authbrand::after{content:"L’espoir";display:block;font:900 1.4rem/1 var(--font-display);text-transform:uppercase;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:14px;align-self:center}
+
+/* boutons : dégradé de la charte */
+.btn.primary,.dai-send,.fx-n-a,.dai-b.pri{background-image:var(--accent-grad);background-color:var(--accent);border-color:transparent;color:var(--accent-fg);font-weight:700;box-shadow:0 6px 16px rgba(30,27,144,.28)}
+html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .dai-send{box-shadow:0 8px 22px rgba(241,162,87,.28)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn{border-color:var(--line);background:var(--surface)}
+.btn:hover{border-color:var(--gold)}
+html[data-theme="dark"] .btn:not(.primary):not(.danger){background:color-mix(in srgb,#ffffff 9%,transparent);border-color:color-mix(in srgb,#ffffff 22%,transparent);color:#fff}
+html[data-theme="dark"] .chip[aria-pressed="true"],html[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--accent-grad);color:#17157a;border-color:transparent}
+html[data-theme="dark"] .fx-ind{background:var(--accent-grad)!important;box-shadow:0 6px 18px rgba(241,162,87,.3)}
+html[data-theme="dark"] .fx-seg>button[aria-pressed="true"]{color:#17157a!important}
+html[data-theme="dark"] .fx-sw[aria-checked="true"]{background:var(--accent-grad)}
+html[data-theme="dark"] .fx-sw i{background:#fff}
+.fx-sw[aria-checked="true"] i{box-shadow:0 2px 6px rgba(24,21,120,.35)}
+
+/* cartes, encadrés, séparateurs : fins filets bleu clair, ombre teintée, arrondis généreux */
+.panel,.card,.tile,.welcome,.news,.fiche-card,.fiche,.dai-m.a,.dai-it,.fx-mq{border-color:var(--line);box-shadow:var(--shadow)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .card,html[data-theme="dark"] .tile,html[data-theme="dark"] .welcome,html[data-theme="dark"] .news,html[data-theme="dark"] .fiche-card,html[data-theme="dark"] .fiche{background:linear-gradient(160deg,color-mix(in srgb,#ffffff 11%,var(--surface)),var(--surface));border-color:color-mix(in srgb,#ffffff 20%,transparent);backdrop-filter:blur(6px)}
+.welcome,.panel h3,.sec-head{border-color:var(--line)}
+.welcome{border-left:4px solid var(--gold)}
+hr,.set-sec{border-color:var(--line)}
+.sec-head h3::after,.maphead h2::after{content:"";display:block;width:34px;height:3px;border-radius:3px;margin-top:6px;background:var(--grad-gold)}
+.tile b{background:none}
+html[data-theme="light"] .tile b{color:var(--navy)}
+.tag.officiel{background:rgba(241,162,87,.18);color:var(--gold-ink)}
+
+/* bandeau chiffres + sidebar + barre du bas : indigo profond, alvéoles et filet orange */
+.hero{background:var(--hex),linear-gradient(125deg,#1e1b90,#2e2bb8 55%,#4b51d9);background-size:56px 98px,100% 100%;position:relative;border-bottom:3px solid var(--gold)}
+.hero-grid b{background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.fx-on .hero{background-size:56px 98px,220% 220%!important}
+.side{background:var(--hex),linear-gradient(180deg,#1e1b90,#17157a);background-size:56px 98px,100% 100%}
+#nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--gold);background:rgba(246,215,125,.14)}
+.tabbar{background:var(--navy-deep);border-top:2px solid var(--gold)}
+.tabbar button[aria-current="page"]{background:linear-gradient(135deg,#3b3fd0,#2e2bb8);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.brand-m{background:linear-gradient(135deg,#3b3fd0,#1e1b90)}
+.authbrand{align-items:center;gap:0}
+.authbrand .brand{background:var(--hex),linear-gradient(120deg,#1e1b90,#2e2bb8);background-size:56px 98px,100% 100%;border-bottom:3px solid var(--gold)}
+.avatar{box-shadow:0 0 0 2px var(--gold)}
+.userchip,.iconbtn,.searchbox input{border-color:var(--line)}
+html[data-theme="dark"] .searchbox input,html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=search],html[data-theme="dark"] input[type=number],html[data-theme="dark"] input[type=datetime-local],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.25);color:#fff}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#b3b8f0}
+html[data-theme="dark"] .userchip,html[data-theme="dark"] .iconbtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+html[data-theme="dark"] .topbar{border-bottom:1px solid rgba(255,255,255,.14)}
+.busybar::after{background:linear-gradient(90deg,transparent,#f6d77d,transparent)}
+#fx-prog{background:linear-gradient(90deg,#f1a257,#f6d77d)}
+#fx-top .pg{stroke:#f1a257}
+.fx-mq a b,.dai-tag,.wg-tag{background:rgba(241,162,87,.2);color:var(--gold-ink)}
+html[data-theme="light"] .fx-mq a b,html[data-theme="light"] .dai-tag{background:#fdeede;color:#a5560c}
+.fx-mq i{color:var(--gold)}
+html[data-theme="dark"] #fx-spot{background:radial-gradient(460px circle at var(--sx,50%) var(--sy,50%),rgba(246,215,125,.28),transparent 62%)}
+html[data-theme="dark"] .fx-ind{background:var(--accent-grad)}
+html[data-theme="dark"] #fx-pal-l li[aria-selected="true"]{background:var(--accent-grad);color:#17157a}
+html[data-theme="dark"] #fx-pal-l li[aria-selected="true"] small{color:#3a3190}
+html[data-theme="dark"] .dai-m.u{background:linear-gradient(135deg,#3b3fd0,#2e2bb8);border:1px solid rgba(255,255,255,.2)}
+.dai-m.u{background:var(--accent-grad)}
+.fx-heart{color:#f1a257}.fx-heart:hover{box-shadow:0 4px 14px rgba(241,162,87,.4)}
+.fx-heart[aria-pressed="true"]{color:#f1a257}
+.ck-chip-home{background:var(--hex),radial-gradient(500px 160px at 90% 0,rgba(75,81,217,.7),transparent 70%),#1b1888;background-size:56px 98px,100% 100%,100% 100%}
+html.fx-on .ck-chip-home{background-size:56px 98px,100% 100%,100% 100%!important}
+
+/* barres, graphiques et statuts conservent leurs couleurs de sens (vert/orange/rouge) */
+@media (max-width:480px){.home-phrase{margin-bottom:12px}}
