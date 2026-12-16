@@ -142,7 +142,7 @@
   }
 
   /* ---------- 8 & 9. Magnetic button / Velocity tilt (souris uniquement) ---------- */
-  var MAG = '.btn.primary,.dai-send,.iconbtn,.userchip,.ck-chip-home', TILT = '.news,.fiche-card,.tile,.hero,.dai-it,.jx-card,.ck-card,.card', cur = null, st = { vx: 0, vy: 0, x: 0, y: 0, t: 0 }, tilts = [], raf = 0, magEl = null;
+  var MAG = '.btn.primary,.dai-send,.iconbtn,.userchip,.ck-chip-home', TILT = '.tile,.hero,.dai-it,.jx-card,.ck-card,.card', cur = null, st = { vx: 0, vy: 0, x: 0, y: 0, t: 0 }, tilts = [], raf = 0, magEl = null;
   function release(el) { if (!el) return; el.style.transition = 'transform .5s cubic-bezier(.22,1.2,.36,1)'; el.style.transform = ''; setTimeout(function () { if (el.style.transform === '') el.style.transition = ''; }, 520); tilts = tilts.filter(function (t) { return t.el !== el; }); }
   function loop() {
     raf = 0; st.vx *= .88; st.vy *= .88;
