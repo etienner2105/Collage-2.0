@@ -18,7 +18,6 @@ button,.btn,.chip{font-family:var(--font-body)}
 html body .home-phrase{font:900 clamp(2.1rem,9.5vw,3.5rem)/1.02 var(--font-display);text-transform:uppercase;letter-spacing:.012em;margin:4px 0 16px;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 18px rgba(24,21,120,.35))}
 html[data-theme="light"] body .home-phrase{filter:drop-shadow(0 4px 10px rgba(241,162,87,.25))}
 html[data-theme="light"] body .home-phrase{background:linear-gradient(95deg,#e8832a,#f1a257 55%,#f3c25c);-webkit-background-clip:text;background-clip:text}
-.authbrand::after{content:"L’espoir";display:block;font:900 1.4rem/1 var(--font-display);text-transform:uppercase;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:14px;align-self:center}
 
 /* boutons : dégradé de la charte */
 .btn.primary,.dai-send,.fx-n-a,.dai-b.pri{background-image:var(--accent-grad);background-color:var(--accent);border-color:transparent;color:var(--accent-fg);font-weight:700;box-shadow:0 6px 16px rgba(30,27,144,.28)}
@@ -81,3 +80,13 @@ html.fx-on .ck-chip-home{background-size:56px 98px,100% 100%,100% 100%!important
 
 /* barres, graphiques et statuts conservent leurs couleurs de sens (vert/orange/rouge) */
 @media (max-width:480px){.home-phrase{margin-bottom:12px}}
+
+/* ===== Identité animée : logo hexagone + signature « L'espoir » ===== */
+.lg .hx{stroke-dasharray:100;stroke-dashoffset:0}
+html.fx-on .lg .hx{animation:hxdraw 1.6s cubic-bezier(.65,0,.35,1) both}
+html.fx-on .brand:hover .lg .hx,html.fx-on .authbrand:hover .lg .hx{animation:hxdraw 1.2s cubic-bezier(.65,0,.35,1) both}
+@keyframes hxdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+html.fx-on .lg .hx2{animation:hxfill 2s ease-out both}@keyframes hxfill{from{opacity:0}to{opacity:1}}
+.wm .sig{display:block;margin-top:2px;font:900 .62rem var(--font-display);font-style:normal;text-transform:uppercase;letter-spacing:.22em;background:linear-gradient(95deg,#f1a257,#f6d77d,#f1a257);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+html.fx-on .wm .sig{animation:fxsig 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.lg .hx,.lg .hx2,.wm .sig{animation:none!important}}
