@@ -58,6 +58,8 @@
   var HEART = 'M16 28.5C16 28.5 2.5 20 2.5 10.6 2.5 6.3 5.8 3.2 9.6 3.2c2.5 0 4.9 1.3 6.4 3.7 1.5-2.4 3.9-3.7 6.4-3.7 3.8 0 7.1 3.1 7.1 7.4C29.5 20 16 28.5 16 28.5z';
   var FAV = (function () { try { return JSON.parse(ls.get('dl2027-fav') || '[]'); } catch (e) { return []; } })();
   var isFav = function (k) { return FAV.indexOf(k) >= 0; };
+  FX.favGet = function () { return FAV.slice(); };
+  FX.favSet = function (arr) { FAV = arr.slice(); ls.set('dl2027-fav', JSON.stringify(FAV)); $$('.fx-heart').forEach(function (h) { var on = isFav(h.dataset.k); h.setAttribute('aria-pressed', on); h.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); }); favFilter(); };
   function heartSvg(on) {
     var wave = 'M0 5Q4 1 8 5T16 5T24 5T32 5T40 5T48 5T56 5T64 5V44H0Z', dr = '';
     for (var i = 0; i < 7; i++) { var a = (i / 7) * Math.PI * 2 + .4, d = 15 + (i % 3) * 4; dr += '<circle cx="16" cy="14" r="' + (2.2 + (i % 2)) + '" style="--dx:' + (Math.cos(a) * d).toFixed(1) + 'px;--dy:' + (Math.sin(a) * d).toFixed(1) + 'px"/>'; }
@@ -72,7 +74,7 @@
     var b = e.target.closest && e.target.closest('.fx-heart'); if (!b) return; e.preventDefault(); e.stopPropagation();
     var k = b.dataset.k, on = !isFav(k); if (on) FAV.push(k); else FAV = FAV.filter(function (x) { return x !== k; }); ls.set('dl2027-fav', JSON.stringify(FAV));
     $$('.fx-heart').forEach(function (h) { if (h.dataset.k === k) { h.setAttribute('aria-pressed', on); h.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); } });
-    b.classList.remove('beat', 'splash'); void b.offsetWidth; if (FX.on) b.classList.add(on ? 'splash' : 'beat'); favFilter();
+    b.classList.remove('beat', 'splash'); void b.offsetWidth; if (FX.on) b.classList.add(on ? 'splash' : 'beat'); favFilter(); try { FX.favHook && FX.favHook(k, on); } catch (x) { }
   }, true);
   function favFilter() {
     var list = $('ul.grid-list'); if (!list || !$('li.news', list)) return;
