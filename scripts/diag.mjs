@@ -1,9 +1,8 @@
-import {parseDeptResults,parseCsv,nationalFrom} from './fetch-cockpit.mjs';
-const l=await(await fetch('https://www.data.gouv.fr/api/1/datasets/62581fdf02e05e365ea227a1/')).json();
-const r=l.resources.find(x=>/-dpt-t1/.test(x.url)&&/txt/.test(x.format));console.log('URL',r.url);
-const buf=Buffer.from(await(await fetch(r.url)).arrayBuffer());console.log('BYTES',buf.length);
-let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);console.log('utf8')}catch{txt=new TextDecoder('windows-1252').decode(buf);console.log('cp1252')}
-const lines=txt.split('\n');console.log('LINES',lines.length);console.log('H',JSON.stringify(lines[0]).slice(0,900));console.log('L1',JSON.stringify(lines[1]).slice(0,700));
-const rows=parseCsv(txt);console.log('ROWS',rows.length,'cols',rows[0].length);
-const d=parseDeptResults(txt);console.log('PARSED',d&&Object.keys(d).length);
-if(d){console.log(JSON.stringify(nationalFrom(d).pct));console.log(JSON.stringify(d['01']).slice(0,400));}
+import fs from 'node:fs'; import {execFileSync} from 'node:child_process';
+console.log(execFileSync('node',['scripts/fetch-cockpit.mjs','/tmp/o'],{encoding:'utf8'}));
+const d=JSON.parse(fs.readFileSync('/tmp/o/cockpit-auto.json','utf8'));
+console.log('SONDAGES',d.sondages.length,'t1',d.sondages.filter(p=>p.tour==1).length,'t2',d.sondages.filter(p=>p.tour==2).length,'min',d.sondages.at(-1).date,'max',d.sondages[0].date);
+console.log('INSTITUTS',JSON.stringify([...new Set(d.sondages.map(p=>p.institut))]));
+const by={};d.sondages.forEach(p=>{const k=p.date.slice(0,4);by[k]=(by[k]||0)+1});console.log('PAR AN',JSON.stringify(by));
+for(const k of Object.keys(d.departements)){const x=d.departements[k];console.log('DEP',k,Object.keys(x.deps).length,JSON.stringify(x.national.pct).slice(0,400));}
+const t=d.departements['2022-t1'];if(t)console.log('CODES',Object.keys(t.deps).join(','));

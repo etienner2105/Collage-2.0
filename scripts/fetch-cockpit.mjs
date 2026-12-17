@@ -55,6 +55,8 @@ export function parseFrDate(t, fallbackYear) {
 const META = /sondeur|institut|date|terrain|échantillon|echantillon|commandit|source|marge|scénario|scenario|tour|abstention|^n°/i;
 const num = (t) => { const m = /^\s*(\d{1,2}(?:[,.]\d{1,2})?)\s*%?\s*$/.exec(String(t || '').replace(/\s/g, '')); return m ? parseFloat(m[1].replace(',', '.')) : null; };
 
+const INST = { 'opinonway': 'OpinionWay', 'opinion way': 'OpinionWay', 'cluster 17': 'Cluster17', 'cluster17': 'Cluster17', 'harris': 'Harris Interactive', 'harris interactive': 'Harris Interactive', 'toluna harris interactive': 'Harris Interactive', 'ipsos bva': 'Ipsos bva', 'ipsos': 'Ipsos bva' };
+const normInst = (t) => INST[t.toLowerCase().replace(/\s+/g, ' ').trim()] || t;
 const NOT_CAND = /^(autres?|blancs?|vote blanc|nsp|abstention.*)$/i;
 const cleanName = (t) => String(t || '').replace(/\s*\(.*$/, '').replace(/\s+/g, ' ').trim();
 const goodName = (t) => t && t.length >= 3 && t.length <= 40 && !/bgcolor|background|html|\{|\}|"/.test(t) && !META.test(t);
@@ -81,7 +83,7 @@ export function extractPolls(tables, pageUrl, now = new Date()) {
       const dtxt = r[iDate] && r[iDate].t; if (!dtxt) continue;
       const yr = (/(20\d\d)/.exec(dtxt) || [])[1] || year; const date = parseFrDate(dtxt, yr || now.getUTCFullYear());
       const instFull = r[iInst] && r[iInst].t; if (!date || !instFull || instFull.length > 120 || /^sondeur$/i.test(instFull)) continue;
-      const mi = /^(.+?)\s+pour\s+(.+)$/i.exec(instFull), inst = (mi ? mi[1] : instFull).trim(), comm = mi ? mi[2].replace(/\s+,/g, ',').trim() : '';
+      const mi = /^(.+?)\s+pour\s+(.+)$/i.exec(instFull), inst = normInst((mi ? mi[1] : instFull).trim()), comm = mi ? mi[2].replace(/\s+,/g, ',').trim() : '';
       if (inst.length > 40) continue;
       const seenN = {}, mesures = [];
       for (const c of cols) {
@@ -123,14 +125,19 @@ export function parseDeptResults(csv) {
   const head = rows[0].map((h) => h.trim().toLowerCase());
   const iCode = head.findIndex((h) => /code (du )?d.partement|^code dpt|code_departement/.test(h)), iLib = head.findIndex((h) => /libell. (du )?d.partement|libelle_departement/.test(h));
   const iExp = head.findIndex((h) => /^exprim.s$/.test(h)), iIns = head.findIndex((h) => /^inscrits$/.test(h)), iAbs = head.findIndex((h) => /^abstentions$/.test(h));
+  const iVot = head.findIndex((h) => /^votants$/.test(h)), iBl = head.findIndex((h) => /^blancs$/.test(h)), iNu = head.findIndex((h) => /^nuls$/.test(h));
   if (iCode < 0 || iExp < 0) return null;
-  const cand = []; head.forEach((h, i) => { if (h === 'nom' || h.startsWith('nom')) { const pre = i; if (head[i + 1] && /pr.nom/.test(head[i + 1]) && /voix/.test(head[i + 2] || '')) cand.push({ nom: i, voix: i + 2 }); else { const v = head.findIndex((x, j) => j > i && /^voix/.test(x)); if (v > 0) cand.push({ nom: pre, voix: v }); } } });
-  if (!cand.length) return null;
+  // L'en-tête ne décrit qu'un candidat ; chaque ligne répète ensuite le groupe « Sexe;Nom;Prénom;Voix;% Voix/Ins;% Voix/Exp ».
+  const iSexe = head.findIndex((h) => h === 'sexe'), stride = iSexe >= 0 ? head.length - iSexe : 0;
+  const iN = head.indexOf('nom', iSexe), iP = head.findIndex((h, j) => j > iSexe && /^pr.nom$/.test(h)), iV = head.findIndex((h, j) => j > iSexe && h === 'voix');
+  if (iSexe < 0 || stride < 4 || iN < 0 || iV < 0) return null;
+  const groups = (r) => { const out = []; for (let k = iSexe; k + stride <= r.length; k += stride) { const nom = String(r[k + (iN - iSexe)] || '').trim().toUpperCase(), voix = f(r[k + (iV - iSexe)]); if (nom && voix >= 0) out.push({ nom, prenom: iP >= 0 ? String(r[k + (iP - iSexe)] || '').trim() : '', voix }); } return out; };
   const deps = {};
   for (const r of rows.slice(1)) {
     const code = String(r[iCode] || '').trim().padStart(2, '0').toUpperCase(); if (!code || code.length > 3) continue;
     const exp = f(r[iExp]); if (!(exp > 0)) continue;
-    deps[code] = { nom: iLib >= 0 ? r[iLib].trim() : code, inscrits: iIns >= 0 ? f(r[iIns]) : null, abstentions: iAbs >= 0 ? f(r[iAbs]) : null, exprimes: exp, candidats: cand.map((c) => ({ nom: r[c.nom].trim().toUpperCase(), voix: f(r[c.voix]) })).filter((c) => c.voix >= 0) };
+    const cands = groups(r); if (!cands.length) continue;
+    deps[code] = { nom: iLib >= 0 ? r[iLib].trim() : code, inscrits: iIns >= 0 ? f(r[iIns]) : null, abstentions: iAbs >= 0 ? f(r[iAbs]) : null, votants: iVot >= 0 ? f(r[iVot]) : null, blancs: iBl >= 0 ? f(r[iBl]) : null, nuls: iNu >= 0 ? f(r[iNu]) : null, exprimes: exp, candidats: cands };
   }
   return Object.keys(deps).length ? deps : null;
 }
@@ -177,7 +184,7 @@ async function main() {
     for (const pg of pages.slice(0, 6)) {
       try { const html = await (await get(`${WIKI}/api/rest_v1/page/html/${encodeURIComponent(pg)}`, 'text/html')).text(); all = all.concat(extractPolls(tablesWithContext(html), `${WIKI}/wiki/${encodeURIComponent(pg)}`, now)); } catch (e) { statuts.push({ module: 'sondages', page: pg, ok: false, erreur: String(e.message) }); }
     }
-    const seen = new Set(); result.sondages = all.filter((p) => (seen.has(p.id) ? false : seen.add(p.id))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 400);
+    const seen = new Set(); result.sondages = all.filter((p) => (seen.has(p.id) ? false : seen.add(p.id))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1500);
     statuts.push({ module: 'sondages', ok: result.sondages.length > 0, trouves: result.sondages.length });
   } catch (e) { statuts.push({ module: 'sondages', ok: false, erreur: String(e.message) }); }
   // départements 2022

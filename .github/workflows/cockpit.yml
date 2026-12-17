@@ -39,7 +39,7 @@ jobs:
             const fs=require('fs'),o=process.env.RUNNER_TEMP+'/out/',k=process.env.RUNNER_TEMP+'/keep/';
             const old=fs.existsSync(k+'cockpit-auto.json')?JSON.parse(fs.readFileSync(k+'cockpit-auto.json','utf8')):null;
             const n=JSON.parse(fs.readFileSync(o+'cockpit-auto.json','utf8'));
-            if(old){ if(!n.sondages.length&&old.sondages&&old.sondages.length){ n.sondages=old.sondages; n.statuts.push({module:'sondages',ok:true,note:'valeurs précédentes conservées'}); }
+            if(old){ if(old.sondages&&old.sondages.length){ const ids=new Set(n.sondages.map(p=>p.id)); const kept=old.sondages.filter(p=>!ids.has(p.id)); if(kept.length){ n.sondages=n.sondages.concat(kept).sort((a,b)=>b.date.localeCompare(a.date)); n.statuts.push({module:'historique',ok:true,note:kept.length+' sondage(s) conservé(s) de la version précédente'}); } }
               for(const key of ['2022-t1','2022-t2']) if(!n.departements[key]&&old.departements&&old.departements[key]) n.departements[key]=old.departements[key]; }
             fs.writeFileSync(o+'cockpit-auto.json',JSON.stringify(n)+'\n');
             if(!fs.existsSync(o+'cockpit-geo.json')&&fs.existsSync(k+'cockpit-geo.json')) fs.copyFileSync(k+'cockpit-geo.json',o+'cockpit-geo.json');
