@@ -78,7 +78,7 @@
     if (CK.geoStatus !== 'idle') return; CK.geoStatus = 'loading';
     get('cockpit-geo.json').then(function (g) { if (g && Array.isArray(g.deps) && g.deps.length > 90 && g.viewBox) { CK.geo = g; CK.geoStatus = 'done'; } else CK.geoStatus = 'ko'; if (A().S.tab === 'cockpit') A().render(true); });
   }
-  function polls() { return ((CK.auto && CK.auto.sondages) || []).concat(STATIC_POLLS).sort(function (a, b) { return b.date.localeCompare(a.date); }); }
+  function polls() { return ((CK.auto && CK.auto.sondages) || []).concat(CK.manual ? CK.manual() : [], STATIC_POLLS).sort(function (a, b) { return b.date.localeCompare(a.date); }); }
   function pollFilter() {
     var f = CK.f, from = f.from, to = f.to;
     if (!from && f.period !== 'all') from = addDays(today(), -(+f.period));
@@ -126,11 +126,12 @@
       + fresh()
       + '<div class="ck-grid-m">'
       + card('cd', 'cd', 'Compte à rebours', 'J-' + Math.max(0, j), 'avant le 1er tour')
-      + card('sondages', 'poll', 'Sondages', ps.length ? ps.length + ' avec valeurs' : (lp ? '1 sondage référencé' : 'Indisponible'), lp ? 'Dernier : ' + $e(lp.institut) + ', ' + fd(lp.date) : 'Aucun sondage chargé')
+      + (function () { var h = CK.h2 && CK.h2.home(); return card('moyenne', 'poll', 'Moyenne des sondages', h ? h.top[0] : (ps.length ? ps.length + ' sondages' : 'Indisponible'), h ? h.n + ' sondages · ' + h.nInst + ' instituts · 45 j (estimation)' : 'Aucun sondage comparable récent'); })()
+      + card('historique', 'time', 'Historique des sondages', polls().filter(function (p) { return p.mesures.length; }).length + ' sondages', lp ? 'Dernier : ' + $e(lp.institut) + ', ' + fd(lp.date) : 'Aucun sondage chargé')
       + card('frise', 'time', 'Frise chronologique', ne ? fd(ne.date) : '—', ne ? $e(ne.titre) : 'Aucun événement à venir')
       + card('declarations', 'say', 'Déclarations publiques', nd + ' sur 30 jours', 'Issues de la veille d\'actualités, avec sources')
       + card('stats', 'stat', 'Statistiques électorales', '2022 · 2nd tour', 'Macron ' + pc(58.55) + ' · Le Pen ' + pc(41.45))
-      + card('carte', 'map', 'Carte de France', h22 ? 'Départements 2022' : 'En attente', h22 ? 'Résultats officiels par département' : 'Données départementales pas encore publiées')
+      + card('carte', 'map', 'Carte 2022', h22 ? 'Départements 2022' : 'En attente', h22 ? 'Résultats officiels historiques, 1er et 2nd tour' : 'Données départementales pas encore publiées')
       + '</div>' + sources() + '</div>';
   }
   function sources() {
@@ -245,11 +246,12 @@
     CK.load(); try { A().loadArch(); } catch (e) { }
     var m = CK.mod;
     if (!m) { var h = home(); if (CK.enter) { h = h.replace('class="ck"', 'class="ck ck-in"'); CK.enter = false; } return h; }
-    var body = m === 'cd' ? modCd() : m === 'sondages' ? modSondages() : m === 'frise' ? modFrise() : m === 'declarations' ? modDecl() : m === 'stats' ? modStats() : modCarte();
+    var body = (CK.h2 && CK.h2.has(m)) ? CK.h2.render(m) : m === 'cd' ? modCd() : m === 'sondages' ? modSondages() : m === 'frise' ? modFrise() : m === 'declarations' ? modDecl() : m === 'stats' ? modStats() : modCarte();
     var inn = CK.enter ? ' ck-in' : ''; CK.enter = false; return '<div class="ck ck-detail' + inn + '">' + body + '</div>';
   };
   CK.act = function (b) {
     var a = b.dataset.a, v = b.dataset.v, f = CK.f;
+    if (a && a.indexOf('x-') === 0 && CK.h2) { CK.enter = false; CK.h2.act(a, b); A().render(true); return; }
     CK.enter = (a === 'open' || a === 'home' || a === 'el'); if (a === 'open') { CK.mod = v; window.scrollTo(0, 0); }
     else if (a === 'home') { CK.mod = null; window.scrollTo(0, 0); }
     else if (a === 'refresh') { CK.load(true); CK.geoStatus = CK.geoStatus === 'ko' ? 'idle' : CK.geoStatus; }
@@ -260,7 +262,7 @@
     A().render(true);
   };
   CK.chg = function (t) {
-    var k = t.dataset.ck, f = CK.f; if (k === 'dq') return; if (k === 'dep') CK.dep = t.value; else f[k] = t.value;
+    var k = t.dataset.ck, f = CK.f; if (k === 'dq') return; if (k.indexOf('x-') === 0 && CK.h2) { CK.h2.chg(t); A().render(true); return; } if (k === 'dep') CK.dep = t.value; else f[k] = t.value;
     if (k === 'period') { f.from = ''; } if (k === 'dper') { f.dfrom = ''; }
     if (k === 'inst' || k === 'scen') f.cands = null;
     A().render(true);
@@ -273,6 +275,9 @@
     else if (e.type === 'click' || e.type === 'focusin') { CK.dep = el.dataset.ckDep; var a = CK.auto && CK.auto.departements[CK.f.el]; r.innerHTML = depRead(a); document.querySelectorAll('.ck-dp.on').forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); var sl = document.querySelector('select[data-ck="dep"]'); if (sl) sl.value = CK.dep; }
   }
   setInterval(function () { document.querySelectorAll('[data-ck-cd]').forEach(function (n) { var j = daysTo(n.dataset.ckCd); if (n.tagName === 'B') n.textContent = j > 0 ? 'J-' + j : j === 0 ? 'Jour J' : 'Scrutin passé'; else n.textContent = j > 0 ? j + ' jours' : j === 0 ? 'Aujourd\'hui' : 'Passé'; }); }, 60000);
+
+  CK.h = { head: head, empty: empty, badge: badge, link: link, $e: $e, fd: fd, pc: pc, nb: nb, today: today, addDays: addDays, COLORS: COLORS };
+  CK.polls = polls; CK.lineChart = lineChart; CK.loadGeo = loadGeo; CK.h.lineChart = lineChart;
 
   /* ---------- styles ---------- */
   var css = '.ck{--k-bg:#1b1888;--k-s:rgba(255,255,255,.06);--k-l:rgba(255,255,255,.14);--k-fg:#ffffff;--k-m:#a9aedb;--k-g:#f1a257;position:relative;color:var(--k-fg);background:radial-gradient(900px 420px at 85% -10%,rgba(59,63,208,.55),transparent 60%),radial-gradient(700px 380px at -10% 30%,rgba(241,162,87,.12),transparent 60%),var(--k-bg);border-radius:20px;padding:clamp(14px,3vw,28px);display:flex;flex-direction:column;gap:16px;overflow:hidden}.ck-in{animation:ckin .45s ease both}'

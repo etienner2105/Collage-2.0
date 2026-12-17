@@ -5,7 +5,7 @@ name: Cockpit 27
 # le fichier précédent est conservé et l'application affiche « indisponible » pour ce qui manque.
 on:
   schedule:
-    - cron: '41 */6 * * *'
+    - cron: '41 */3 * * *'
   workflow_dispatch:
 
 permissions:
