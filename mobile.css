@@ -1,0 +1,57 @@
+/* iPhone / tactile — correctifs ciblés. Ne s'applique qu'aux écrans tactiles ou étroits : la version ordinateur n'est pas modifiée.
+   Aucun changement de couleurs, de typographie ou de contenu. */
+
+/* 1) Zoom automatique de Safari : tout champ de saisie fait au moins 16 px (cause : champs hérités à 15 px / .9 rem).
+      Le pincement à deux doigts reste possible (pas de maximum-scale) ; touch-action: manipulation supprime seulement le zoom au double-tap. */
+@media (hover:none) and (pointer:coarse){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:rgba(246,215,125,.22)}
+  html input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]),
+  html select,html textarea,html [contenteditable="true"]{font-size:16px!important}
+  html a,html button,html summary,html label,html [role="button"],html [data-act],html [tabindex]{touch-action:manipulation}
+  .side{height:100vh;height:100dvh}
+  /* fluidité : couches fixes ou animées en continu qui forcent des repeints à chaque image sur iOS */
+  html body::before{transform:translateZ(0)}
+  html.fx-on .hero,html.fx-on .ck-chip-home{animation:none!important}
+  html .wm .sig,html #fx-foot .sig{animation:none!important}
+  html,body{overscroll-behavior-x:none}
+}
+
+/* 2) Barre d'état iOS (barre de statut translucide + viewport-fit=cover)
+      Cause du flou / des textes masqués : la page était décalée par un padding sur <html> alors que la barre du haut, collante à top:0,
+      glissait sous la barre d'état et transparaissait en flou (70 % + backdrop-filter). On rend la barre du haut opaque et on lui donne
+      elle-même la marge de sécurité, afin qu'elle recouvre proprement la zone de la barre d'état. */
+@media (max-width:767px), (hover:none) and (pointer:coarse){
+  :root{padding-top:0!important}
+}
+@media (max-width:767px){
+  html body .topbar,html.fx-on body .topbar{
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+    background:var(--bg)!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    /* bande de sécurité : fond marine derrière l'heure et la batterie, toujours lisibles (texte blanc imposé par iOS) */
+    background-image:linear-gradient(var(--navy-deep),var(--navy-deep))!important;background-repeat:no-repeat!important;background-size:100% env(safe-area-inset-top,0px)!important;background-position:top left!important;
+    background-color:var(--bg)!important}
+  html.fx-hasbk body .topbar{padding-top:12px;background-size:100% 0!important}
+  html body #fx-bk{padding-top:calc(6px + env(safe-area-inset-top,0px));background-clip:padding-box}
+  html body #fx-prog{top:env(safe-area-inset-top,0px)}
+  /* barres et feuilles : opaques, plus de texte qui transparaît en flou sous un menu */
+  html.fx-on body .tabbar{background:var(--navy-deep)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.fx-on body .pop,html.fx-on body .search-res,html.fx-on body .sheet-card{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* écran de connexion : pas de barre du haut, on laisse la place à la barre d'état */
+  .locked .authbrand{padding-top:env(safe-area-inset-top,0px)}
+  /* aucun débordement horizontal */
+  html,body{max-width:100%;overflow-x:clip}
+  img,svg,video,canvas{max-width:100%}
+  .content,.main,main#view{min-width:0}
+  table{max-width:100%}
+  pre,code{overflow-wrap:anywhere}
+}
+@media (max-width:767px){
+  .ck,.fiche,.panel,.card{min-width:0}
+  .ck2-tbl,.ck-det,[class*="scroll"]{-webkit-overflow-scrolling:touch}
+}
+
+/* Cartes d'actualité : les boutons Partager et Favori (en haut à droite) ne recouvrent plus la ligne source / date */
+@media (max-width:767px){
+  li.news .news-meta,li.news .hl-body .news-meta{padding-right:104px}
+}

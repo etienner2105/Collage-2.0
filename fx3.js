@@ -106,14 +106,14 @@
   function bkRender() {
     var b = breaking(), host = $('.main'); if (!host) return;
     var dis = ls.get('dl2027-bk-dis'); if (b && dis === b.id) b = null;
-    if (!b) { if (bk) { bk.remove(); bk = null; } H.style.removeProperty('--fx-bk'); favicon(false); return; }
+    if (!b) { if (bk) { bk.remove(); bk = null; } H.style.removeProperty('--fx-bk'); H.classList.remove('fx-hasbk'); favicon(false); return; }
     if (!bk) { bk = D.createElement('div'); bk.id = 'fx-bk'; bk.setAttribute('role', 'status'); host.insertBefore(bk, host.firstChild); }
     if (bk._id === b.id && bk._ago === ago(b.at)) return; bk._id = b.id; bk._ago = ago(b.at);
     bk.className = 'bk-' + b.k;
     bk.innerHTML = '<span class="bk-lab"><i></i>' + ESC(b.label) + '</span><span class="bk-txt"><span class="bk-in">' + ESC(b.text) + '</span></span><span class="bk-time">' + ESC(ago(b.at)) + '</span>'
       + (b.k === 'news' ? '<button type="button" class="bk-go" data-bk="open" data-id="' + ESC(b.nid) + '">Lire</button>' : (b.url ? '<a class="bk-go" href="' + ESC(b.url) + '" target="_blank" rel="noopener noreferrer">Voir ↗</a>' : ''))
       + '<button type="button" class="bk-x" data-bk="dis" data-id="' + ESC(b.id) + '" aria-label="Masquer ce bandeau">✕</button>';
-    H.style.setProperty('--fx-bk', bk.offsetHeight + 'px'); favicon(true);
+    H.style.setProperty('--fx-bk', bk.offsetHeight + 'px'); H.classList.add('fx-hasbk'); favicon(true);
   }
   D.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk === 'open') go('news-open', { id: b.dataset.id }); else { ls.set('dl2027-bk-dis', b.dataset.id); bkRender(); } });
   function alertForm(open) {
