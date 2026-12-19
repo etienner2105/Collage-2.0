@@ -1,4 +1,4 @@
-/* DL 2027 — Édition « L'espoir » : À la une, Fil chronologique, Breaking News, Mode lecture, Partage, Favoris, Fil d'Ariane,
+/* DL 2027 — Édition « L'espoir » : Fil chronologique, Breaking News, Mode lecture, Partage, Favoris, Fil d'Ariane,
    Pied de page, Navigation intelligente. Couche additive : aucune donnée existante n'est modifiée.
    Les contenus viennent uniquement des actualités déjà suivies par l'application (titre, source, date, lien). */
 (function () {
@@ -10,8 +10,8 @@
   var fxOn = function () { return H.classList.contains('fx-on'); };
   var okUrl = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
   var LABEL = { presse: 'Presse', declaration: 'Interview / déclaration', politique: 'Politique', officiel: 'Publication officielle' };
-  var TABNAME = { tableau: 'Accueil', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', une: 'À la une', actus: 'Actualités', fil: 'Fil d\'actualité', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', dlai: 'DL AI', jeu: 'Jeux' };
-  var GROUP = { tableau: 'Pilotage', panneaux: 'Terrain', carte: 'Terrain', tournee: 'Terrain', une: 'Veille', actus: 'Veille', fil: 'Veille', archives: 'Veille', docs: 'Veille', cockpit: 'Présidentielle', dlai: 'Présidentielle', jeu: 'Détente' };
+  var TABNAME = { tableau: 'Accueil', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', dlai: 'DL AI', jeu: 'Jeux' };
+  var GROUP = { tableau: 'Pilotage', panneaux: 'Terrain', carte: 'Terrain', tournee: 'Terrain', actus: 'Veille', fil: 'Veille', archives: 'Veille', docs: 'Veille', cockpit: 'Présidentielle', dlai: 'Présidentielle', jeu: 'Détente' };
   var FX3 = window.FX3 = { st: { ftype: 'all', fn: 20 } };
   function go(act, data) { var b = D.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = act; Object.keys(data || {}).forEach(function (k) { b.dataset[k] = data[k]; }); D.body.appendChild(b); b.click(); b.remove(); }
   var notify = function (o) { try { return window.FX2 && FX2.notify(o); } catch (e) { } };
@@ -99,8 +99,7 @@
   function breaking() {
     var S = A().S; if (!S || !S.me) return null; var d = S.extra && S.extra['breaking'];
     if (d && d.text && d.until && new Date(d.until) > new Date()) return { k: 'alert', id: 'a' + d.at, label: 'Alerte', text: d.text, url: okUrl(d.url), at: d.at, by: d.by };
-    var n; try { n = A().newsItems()[0]; } catch (e) { }
-    if (n && Date.now() - new Date(n.date).getTime() < 36 * 36e5 && Date.now() >= new Date(n.date).getTime() - 3e5) return { k: 'news', id: 'n' + n.id, label: 'À la une', text: n.titre, nid: n.id, at: n.date, src: n.source };
+    // Le bandeau automatique « À la une » a été retiré : seule une alerte publiée volontairement par l'équipe s'affiche.
     return null;
   }
   function bkRender() {
@@ -141,24 +140,7 @@
     } catch (e) { }
   }
 
-  /* ===== À la une (mise en page éditoriale) & Fil chronologique ===== */
-  var card = function (x, cls, big) {
-    var img = okUrl(x.image), u = A().webUrl(x.lien);
-    return '<article class="ed-c ' + cls + '"><a class="ed-a" href="' + ESC(u) + '" data-act="news-open" data-id="' + ESC(x.id) + '"><span class="ed-ph">' + (img ? '<img src="' + ESC(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span><span class="ed-b"><span class="ed-k">' + ESC(LABEL[x.type] || 'Presse') + '</span><span class="ed-h">' + ESC(x.titre) + '</span>'
-      + (big && x.resume ? '<span class="ed-d">' + ESC(x.resume) + '</span>' : '') + '<span class="ed-m"><b>' + ESC(x.source || '') + '</b> · ' + ESC(fdate(x.date)) + '</span></span></a></article>';
-  };
-  function viewUne() {
-    var items = []; try { items = A().newsItems(); } catch (e) { } if (items.length < 6) items = all(); items = items.slice(0, 30);
-    if (!items.length) return head('À la une', 'Sélection éditoriale') + '<div class="empty"><p>Aucune actualité disponible pour le moment. La une se remplit dès que la veille a publié.</p></div>';
-    var pref = items.filter(function (x) { return (x.type === 'declaration' || x.type === 'officiel') && okUrl(x.image); })[0] || items.filter(function (x) { return okUrl(x.image); })[0] || items[0];
-    var rest = items.filter(function (x) { return x.id !== pref.id; }), side = rest.slice(0, 2), more = rest.slice(2, 5), brief = rest.slice(5, 11);
-    return head('À la une', 'Édition du ' + fdate(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }))
-      + '<div class="ed-grid"><div class="ed-lead">' + card(pref, 'lead', true) + '</div><div class="ed-side">' + side.map(function (x) { return card(x, 'side', false); }).join('') + '</div></div>'
-      + (more.length ? '<h3 class="ed-sec"><span>À lire aussi</span></h3><div class="ed-row">' + more.map(function (x) { return card(x, 'mid', false); }).join('') + '</div>' : '')
-      + (brief.length ? '<h3 class="ed-sec"><span>En bref</span></h3><ol class="ed-brief">' + brief.map(function (x, i) { return '<li><span class="ed-n">' + String(i + 1).padStart(2, '0') + '</span><a href="' + ESC(A().webUrl(x.lien)) + '" data-act="news-open" data-id="' + ESC(x.id) + '"><b>' + ESC(x.titre) + '</b><small>' + ESC(x.source || '') + ' · ' + ESC(fdate(x.date)) + '</small></a></li>'; }).join('') + '</ol>' : '')
-      + '<p class="ed-note">Sélection automatique : les contenus les plus récents, avec priorité aux interventions et aux publications officielles. Les textes appartiennent à leurs sources.</p>'
-      + '<div class="ed-cta"><button type="button" class="btn" data-act="tab" data-tab="fil">Voir le fil chronologique</button><button type="button" class="btn" data-act="tab" data-tab="actus">Toutes les actualités</button></div>';
-  }
+  /* ===== Fil chronologique ===== */
   function head(t, sub) { return '<header class="ed-head"><span class="ed-eyebrow">' + ESC(sub) + '</span><h2>' + ESC(t) + '</h2></header>'; }
   function viewFil() {
     var st = FX3.st, items = all().filter(function (x) { return st.ftype === 'all' || x.type === st.ftype; }), shown = items.slice(0, st.fn), days = [], cur = null, today = paris(new Date()), yest = paris(new Date(Date.now() - 864e5));
@@ -170,7 +152,7 @@
       + (days.length ? '<div class="tl">' + days.map(function (d) { return '<section class="tl-day"><h3><span>' + ESC(d.l) + '</span></h3><ol>' + d.it.map(function (x) { var t = String(x.date).length > 10 ? new Date(x.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : ''; return '<li><span class="tl-dot" aria-hidden="true"></span><div class="tl-c"><div class="tl-m"><span class="ed-k">' + ESC(LABEL[x.type] || 'Presse') + '</span>' + (t ? '<time datetime="' + ESC(x.date) + '">' + t + '</time>' : '') + '<span>' + ESC(x.source || '') + '</span></div><a href="' + ESC(A().webUrl(x.lien)) + '" data-act="news-open" data-id="' + ESC(x.id) + '"><b>' + ESC(x.titre) + '</b></a>' + (x.resume ? '<p>' + ESC(x.resume.length > 190 ? x.resume.slice(0, 187).replace(/\s+\S*$/, '') + '…' : x.resume) + '</p>' : '') + '</div></li>'; }).join('') + '</ol></section>'; }).join('') + '</div>' + (items.length > shown.length ? '<div class="ed-cta"><button type="button" class="btn" data-act="fx3" data-a="fmore">Afficher plus (' + (items.length - shown.length) + ')</button></div>' : '')
         : '<div class="empty"><p>Aucune actualité dans cette catégorie.</p></div>');
   }
-  FX3.view = function (tab) { try { A().loadArch(); } catch (e) { } return '<section class="ed">' + (tab === 'une' ? viewUne() : viewFil()) + '</section>'; };
+  FX3.view = function (tab) { try { A().loadArch(); } catch (e) { } return '<section class="ed">' + viewFil() + '</section>'; };
   FX3.act = function (b) { var a = b.dataset.a; if (a === 'ftype') { FX3.st.ftype = b.dataset.v; FX3.st.fn = 20; A().render(true); } else if (a === 'fmore') { FX3.st.fn += 20; A().render(true); } };
 
   /* ===== Fil d'Ariane ===== */
@@ -189,7 +171,7 @@
     var host = $('.content'); if (!host || $('#fx-foot')) return; var yr = new Date().getFullYear(), f = D.createElement('footer'); f.id = 'fx-foot';
     var link = function (t, l) { return '<button type="button" data-act="tab" data-tab="' + t + '">' + l + '</button>'; };
     f.innerHTML = '<div class="ft-top"><div class="ft-brand"><span class="ft-logo">' + (window.LOGO_SVG || '') + '</span><div><b>DL 2027</b><strong class="sig">L’espoir</strong></div></div>'
-      + '<nav class="ft-nav" aria-label="Plan de l\'application"><div><h4>Pilotage</h4>' + link('tableau', 'Tableau de bord') + link('panneaux', 'Panneaux') + link('carte', 'Carte') + link('tournee', 'Tournée') + '</div><div><h4>Veille</h4>' + link('une', 'À la une') + link('actus', 'Actualités') + link('fil', 'Fil d\'actualité') + link('archives', 'Archives') + '</div><div><h4>Présidentielle</h4>' + link('cockpit', 'Cockpit') + link('dlai', 'DL AI') + link('docs', 'Documentation') + link('jeu', 'Jeux') + '</div>'
+      + '<nav class="ft-nav" aria-label="Plan de l\'application"><div><h4>Pilotage</h4>' + link('tableau', 'Tableau de bord') + link('panneaux', 'Panneaux') + link('carte', 'Carte') + link('tournee', 'Tournée') + '</div><div><h4>Veille</h4>' + link('actus', 'Actualités') + link('fil', 'Fil d\'actualité') + link('archives', 'Archives') + '</div><div><h4>Présidentielle</h4>' + link('cockpit', 'Cockpit') + link('dlai', 'DL AI') + link('docs', 'Documentation') + link('jeu', 'Jeux') + '</div>'
       + '<div><h4>Outils</h4><button type="button" data-ft="fav">Mes favoris <span class="fx-favcount" hidden></span></button><button type="button" data-ft="pal">Palette de commandes</button><button type="button" data-ft="keys">Raccourcis clavier</button><button type="button" data-ft="share">Partager l\'application</button></div></nav></div>'
       + '<div class="ft-bot"><p>© ' + yr + ' DL 2027 · Application de suivi de l\'équipe.</p><p>Les actualités proviennent de sources publiques et renvoient vers l\'article original.</p><button type="button" data-ft="top">Haut de page ↑</button></div>';
     host.appendChild(f); updFav();
@@ -227,9 +209,9 @@
     c.push({ t: 'Raccourcis clavier', k: 'Aide', f: function () { help(); } });
     return c;
   };
-  var KEYS = { d: 'tableau', p: 'panneaux', c: 'carte', t: 'tournee', u: 'une', a: 'actus', f: 'fil', r: 'archives', o: 'docs', k: 'cockpit', i: 'dlai', j: 'jeu' }, gk = 0, hlp = null;
+  var KEYS = { d: 'tableau', p: 'panneaux', c: 'carte', t: 'tournee', a: 'actus', f: 'fil', r: 'archives', o: 'docs', k: 'cockpit', i: 'dlai', j: 'jeu' }, gk = 0, hlp = null;
   function help() {
-    if (hlp) { hlp.remove(); hlp = null; return; } hlp = D.createElement('div'); hlp.id = 'fx-help'; hlp.innerHTML = '<div class="fx-fav-bg"></div><div class="fx-al-box" role="dialog" aria-modal="true" aria-label="Raccourcis clavier"><h2>Raccourcis clavier</h2><ul>' + [['Ctrl / ⌘ + K', 'Palette de commandes'], ['/', 'Rechercher'], ['G puis D', 'Tableau de bord'], ['G puis U', 'À la une'], ['G puis A', 'Actualités'], ['G puis F', 'Fil d\'actualité'], ['G puis P', 'Panneaux'], ['G puis C', 'Carte'], ['G puis K', 'Cockpit'], ['G puis I', 'DL AI'], ['G puis V', 'Mes favoris'], ['?', 'Cette aide'], ['Échap', 'Fermer']].map(function (r) { return '<li><kbd>' + r[0] + '</kbd><span>' + r[1] + '</span></li>'; }).join('') + '</ul><button type="button" class="btn primary" data-hlp="x">Fermer</button></div>';
+    if (hlp) { hlp.remove(); hlp = null; return; } hlp = D.createElement('div'); hlp.id = 'fx-help'; hlp.innerHTML = '<div class="fx-fav-bg"></div><div class="fx-al-box" role="dialog" aria-modal="true" aria-label="Raccourcis clavier"><h2>Raccourcis clavier</h2><ul>' + [['Ctrl / ⌘ + K', 'Palette de commandes'], ['/', 'Rechercher'], ['G puis D', 'Tableau de bord'], ['G puis A', 'Actualités'], ['G puis F', 'Fil d\'actualité'], ['G puis P', 'Panneaux'], ['G puis C', 'Carte'], ['G puis K', 'Cockpit'], ['G puis I', 'DL AI'], ['G puis V', 'Mes favoris'], ['?', 'Cette aide'], ['Échap', 'Fermer']].map(function (r) { return '<li><kbd>' + r[0] + '</kbd><span>' + r[1] + '</span></li>'; }).join('') + '</ul><button type="button" class="btn primary" data-hlp="x">Fermer</button></div>';
     D.body.appendChild(hlp); hlp.addEventListener('click', function (e) { if (e.target.classList.contains('fx-fav-bg') || e.target.dataset.hlp) { hlp.remove(); hlp = null; } }); var b = $('button', hlp); b && b.focus();
   }
   D.addEventListener('keydown', function (e) {
