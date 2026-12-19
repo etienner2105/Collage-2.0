@@ -12,6 +12,7 @@
 <script src="cockpit2.js"></script>
 <script src="jeu.js"></script>
 <script src="dlai.js"></script>
+<script src="videos.js" defer></script>
 <script src="fx.js" defer></script>
 <script src="fx2.js" defer></script>
 <script src="fx3.js" defer></script>
@@ -503,9 +504,10 @@ svg.wk .bar.sel{stroke:var(--accent); stroke-width:1.5}
 /* ---------- constantes ---------- */
 var CAMPS={ne:'DL 2027'};
 var PARTIS=['LFI','RN','PCF','PS','EELV','Renaissance','Horizons','LR','NE','De Villepin','Reconquête','Autre'];
-var SECTIONS=[['tableau','Tableau de bord','dash','Accueil'],['panneaux','Panneaux','panel','Panneaux'],['carte','Carte','map','Carte'],['tournee','Tournée','route','Tournée'],['actus','Actualités','news','Actus'],['docs','Documentation','book','Docs'],['archives','Archives','archive','Archives'],['cockpit','Cockpit','target','Cockpit'],['jeu','Jeux','game','Jeux'],['dlai','DL AI','spark','DL AI'],['fil','Fil d\'actualité','clock','Fil']];
+var SECTIONS=[['tableau','Tableau de bord','dash','Accueil'],['panneaux','Panneaux','panel','Panneaux'],['carte','Carte','map','Carte'],['tournee','Tournée','route','Tournée'],['actus','Actualités','news','Actus'],['docs','Documentation','book','Docs'],['archives','Archives','archive','Archives'],['cockpit','Cockpit','target','Cockpit'],['jeu','Jeux','game','Jeux'],['dlai','DL AI','spark','DL AI'],['fil','Fil d\'actualité','clock','Fil'],['videos','Vidéos','play','Vidéos']];
 var STATE_ACTIONS={colle:1, ok:1, acontroler:1, decolle:1, recouvert:1};
 var ICONS={
+  play:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
@@ -1327,7 +1329,7 @@ function viewHistorique(){
 }
 
 /* ---------- rendu ---------- */
-var NAV_GROUPS=[['Pilotage',['tableau']],['Terrain',['panneaux','carte','tournee']],['Veille',['actus','fil','archives','docs']],['Présidentielle',['cockpit','dlai']],['Détente',['jeu']]];
+var NAV_GROUPS=[['Pilotage',['tableau']],['Terrain',['panneaux','carte','tournee']],['Veille',['actus','fil','videos','archives','docs']],['Présidentielle',['cockpit','dlai']],['Détente',['jeu']]];
 var TAB_ITEMS=['tableau','panneaux','carte','actus'];
 function sec(id){ return SECTIONS.filter(function(x){return x[0]===id;})[0]; }
 function badgeFor(id){ var n=id==='actus'?unreadCount():0; return n>0?'<span class="badge">'+(n>9?'9+':n)+'</span>':''; }
@@ -1367,6 +1369,7 @@ function render(keepFocus){
   var ae=document.activeElement,aid=ae&&ae.id&&/^(q|h-q|d-q|a-q|ck-q|dlai-q)$/.test(ae.id)?ae.id:null,pos=aid?ae.selectionStart:0;
   if(S.tab==='jeu'){ v.innerHTML=JEU.view(); return; }
   if(S.tab==='fil'){ v.innerHTML=window.FX3?FX3.view(S.tab):''; return; }
+  if(S.tab==='videos'){ if(window.VID) VID.show(v); return; }
   if(S.tab==='dlai'){ v.innerHTML=DLAI.view(); if(aid){ var dq=document.getElementById(aid); if(dq){ dq.focus(); try{ dq.setSelectionRange(pos,pos); }catch(e){} } } return; }
   if(S.tab==='cockpit'){ v.innerHTML=CK.view(); if(aid){ var ck=document.getElementById(aid); if(ck){ ck.focus(); try{ ck.setSelectionRange(pos,pos); }catch(e){} } } return; }
   if(S.tab==='archives'){ loadArch(); }
@@ -1601,7 +1604,7 @@ function popBell(){
 function popMore(){
   var it=function(act,attr,ic,l){ return '<button type="button" data-act="'+act+'"'+attr+'>'+icon(ic)+l+'</button>'; };
   return '<div class="pop-head"><h2>Menu</h2></div><div class="menu-list">'
-    +it('tab',' data-tab="tournee"','route','Tournée')+it('tab',' data-tab="fil"','clock','Fil d\'actualité')+it('tab',' data-tab="docs"','book','Documentation')+it('tab',' data-tab="archives"','archive','Archives')+it('tab',' data-tab="cockpit"','target','Cockpit')+it('tab',' data-tab="jeu"','game','Jeux')+it('tab',' data-tab="dlai"','spark','DL AI')
+    +it('tab',' data-tab="tournee"','route','Tournée')+it('tab',' data-tab="fil"','clock','Fil d\'actualité')+it('tab',' data-tab="videos"','play','Vidéos')+it('tab',' data-tab="docs"','book','Documentation')+it('tab',' data-tab="archives"','archive','Archives')+it('tab',' data-tab="cockpit"','target','Cockpit')+it('tab',' data-tab="jeu"','game','Jeux')+it('tab',' data-tab="dlai"','spark','DL AI')
     +it('bell','','bell','Notifications'+(unreadCount()?' ('+unreadCount()+')':''))+it('settings','','gear','Paramètres')+'</div>';
 }
 function renderPop(){
