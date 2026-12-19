@@ -40,6 +40,8 @@
       '.vid-stage img.p.on{opacity:1}',
       '.vid-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--hex),linear-gradient(160deg,#221fa4,#4b51d9);background-size:56px 98px,cover;font:800 1.1rem var(--font-display,inherit);letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:16px}',
       '.vid-ph small{font:500 .75rem var(--font-body,inherit);text-transform:none;letter-spacing:0;opacity:.85}',
+      '.vid-fb{position:absolute;left:8px;right:8px;top:8px;z-index:2;width:max-content;max-width:calc(100% - 16px);font:600 .72rem var(--font-body,inherit);color:#fff;background:rgba(13,12,61,.78);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 11px;text-decoration:none;opacity:0;transition:opacity .3s;pointer-events:none}',
+      '.vid-s.live .vid-fb{opacity:1;pointer-events:auto}',
       '.vid-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:#fff}',
       '.vid-play span{width:64px;height:64px;border-radius:50%;background:rgba(13,12,61,.62);border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}',
       '.vid-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}',
@@ -124,6 +126,7 @@
     return '<section class="vid-s ' + (vert ? 'v' : 'h') + '" data-k="' + ESC(v.cle) + '" data-i="' + i + '" aria-label="' + ESC(v.titre) + '">'
       + '<div class="vid-bg">' + (poster ? '<img src="' + ESC(poster) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</div>'
       + '<div class="vid-stage">' + (poster ? '<img class="p" src="' + ESC(poster) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add(\'on\')" onerror="this.remove()">' : '')
+      + '<a class="vid-fb" href="' + ESC(okUrl(v.url)) + '" target="_blank" rel="noopener noreferrer">Ne se lance pas ? Ouvrir sur ' + ESC(PLAT[v.plateforme] || 'la plateforme') + '</a>'
       + '<div class="vid-ph"' + (poster ? ' hidden' : '') + '>' + ESC(PLAT[v.plateforme] || v.plateforme) + '<small>Touchez pour lire</small></div>'
       + '<button class="vid-play" type="button" data-a="play" aria-label="Lire la vidéo"><span>' + IC.play + '</span></button></div>'
       + '<div class="vid-info"><div class="vid-acc"><span>' + ESC(v.compte ? (v.plateforme === 'tiktok' || v.plateforme === 'instagram' ? '@' + String(v.compte).replace(/^@/, '') : v.compte) : 'Compte non indiqué') + '</span><span class="vid-pf">' + ESC(PLAT[v.plateforme] || v.plateforme) + '</span></div>'
@@ -171,14 +174,14 @@
     return '';
   }
   function byKey(k) { return all().filter(function (v) { return v.cle === k; })[0]; }
-  function unmount() { if (!root) return; root.querySelectorAll('.vid-stage iframe').forEach(function (f) { f.remove(); }); root.querySelectorAll('.vid-play').forEach(function (b) { b.hidden = false; }); }
+  function unmount() { if (!root) return; root.querySelectorAll('.vid-stage iframe').forEach(function (f) { f.remove(); }); root.querySelectorAll('.vid-play').forEach(function (b) { b.hidden = false; }); root.querySelectorAll('.vid-s.live').forEach(function (x) { x.classList.remove('live'); }); }
   function mount(el) {
     if (!el || !el.isConnected) return; var v = byKey(el.dataset.k); if (!v) return;
     var u = src(v, ST.sound); if (!u) return;
     unmount();
     var st = el.querySelector('.vid-stage'), f = D.createElement('iframe');
     f.src = u; f.title = v.titre; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    st.appendChild(f); el.querySelector('.vid-play').hidden = true; ST.active = v.cle;
+    st.appendChild(f); el.querySelector('.vid-play').hidden = true; el.classList.add('live'); ST.active = v.cle;
   }
   function watch() {
     if (io) io.disconnect();
@@ -191,7 +194,7 @@
           ST.active = el.dataset.k; clearTimeout(timer);
           var i = +el.dataset.i; if (i >= ST.n - 3) { ST.n += 8; sig = ''; var k = ST.active; setTimeout(function () { refresh(true); }, 60); return; }
           timer = setTimeout(function () { if (ST.active === el.dataset.k && !D.hidden && root && root.isConnected) mount(el); }, 350);
-        } else if (el.querySelector('iframe')) { el.querySelector('iframe').remove(); el.querySelector('.vid-play').hidden = false; }
+        } else if (el.querySelector('iframe')) { el.querySelector('iframe').remove(); el.querySelector('.vid-play').hidden = false; el.classList.remove('live'); }
       });
     }, { root: feed, threshold: [0, 0.6, 1] });
     feed.querySelectorAll('.vid-s').forEach(function (s) { io.observe(s); });

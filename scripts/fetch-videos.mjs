@@ -47,6 +47,7 @@ function classify(v) {
 function add(v) {
   if (!v.id || !v.titre || !v.url) return;
   v.titre = clean(v.titre, 180); v.description = clean(v.description, 400);
+  v.embeddable = true;
   v.cle = v.plateforme + ':' + v.id;
   v.categorie = classify(v);
   items.push(v);
@@ -56,10 +57,11 @@ function add(v) {
 await src('dailymotion', async () => {
   let n = 0;
   for (const q of cfg.recherches || ['David Lisnard']) {
-    const f = 'id,title,description,created_time,owner.screenname,owner.username,thumbnail_480_url,duration,tags,aspect_ratio,url,embed_url';
+    const f = 'id,title,description,created_time,owner.screenname,owner.username,thumbnail_480_url,duration,tags,aspect_ratio,url,embed_url,allow_embed';
     const d = await json('https://api.dailymotion.com/videos?search=' + encodeURIComponent(q) + '&sort=recent&limit=50&languages=fr&fields=' + f);
     for (const x of d.list || []) {
       if (!mentions(x.title, x.description, (x.tags || []).join(' '))) continue;
+      if (x.allow_embed === false) continue; // lecture intégrée interdite par l'éditeur : inutilisable dans le fil
       add({ plateforme: 'dailymotion', id: x.id, titre: x.title, description: x.description, compte: x['owner.screenname'] || x['owner.username'], date: new Date(x.created_time * 1000).toISOString(), miniature: x.thumbnail_480_url, url: x.url, embed: 'https://www.dailymotion.com/embed/video/' + x.id, duree: x.duration, vertical: (x.aspect_ratio || 1.78) < 1, format: x.duration < 70 ? 'short' : 'video', tags: x.tags || [] });
       n++;
     }
