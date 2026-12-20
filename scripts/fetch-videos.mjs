@@ -154,18 +154,18 @@ if (YT) {
         walk(JSON.parse(m[1]));
       }
     }
-    let n = 0;
+    let n = 0, sansMot = 0, sansDate = 0;
     for (const [id, x] of found) {
       const titre = (x.title && x.title.runs || []).map(r => r.text).join(''); const compte = (x.ownerText && x.ownerText.runs || []).map(r => r.text).join('');
       const desc = (x.detailedMetadataSnippets || []).map(sn => (sn.snippetText && sn.snippetText.runs || []).map(r => r.text).join('')).join(' ');
-      if (!mentions(titre, desc)) continue;
-      const d = ago(x.publishedTimeText && x.publishedTimeText.simpleText); if (!d) continue;
+      if (!mentions(titre, desc)) { sansMot++; continue; }
+      const d = ago(x.publishedTimeText && x.publishedTimeText.simpleText); if (!d) { sansDate++; continue; }
       const ln = (x.lengthText && x.lengthText.simpleText) || ''; const parts = ln.split(':').map(Number); const dur = parts.length > 1 ? parts.reduce((a, b) => a * 60 + b, 0) : 0;
       const short = dur > 0 && dur <= 180 ? await isShort(id) : false;
       add({ plateforme: 'youtube', id, titre, description: desc, compte, date: d, miniature: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg', url: (short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + id, embed: 'https://www.youtube.com/embed/' + id, duree: dur, vertical: short, format: short ? 'short' : 'video', tags: [], dateApprox: true });
       n++;
     }
-    return n;
+    return n + ' gardées / ' + found.size + ' trouvées (sans mot-clé ' + sansMot + ', sans date ' + sansDate + ')';
   });
 }
 
