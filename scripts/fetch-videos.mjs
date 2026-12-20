@@ -84,6 +84,28 @@ await src('peertube', async () => {
   return n;
 });
 
+// PeerTube : adresses directes de lecture (mp4 / HLS) pour un lecteur natif, bien plus fiable sur iPhone qu'une iframe
+await src('peertube-flux', async () => {
+  const pt = items.filter(v => v.plateforme === 'peertube'); let ok = 0, i = 0;
+  async function one() {
+    while (i < pt.length) {
+      const v = pt[i++];
+      try {
+        const o = new URL(v.url).origin; const d = await json(o + '/api/v1/videos/' + v.id);
+        const f = (d.files || []).filter(x => x.fileUrl && /\.mp4/i.test(x.fileUrl)).concat((d.streamingPlaylists || []).flatMap(p => (p.files || []).filter(x => x.fileUrl && /\.mp4/i.test(x.fileUrl))));
+        f.sort((a, b) => ((a.resolution && a.resolution.id) || 0) - ((b.resolution && b.resolution.id) || 0));
+        const best = f.filter(x => (x.resolution && x.resolution.id) <= 720).pop() || f[0];
+        const hls = (d.streamingPlaylists || [])[0];
+        if (best) { v.mp4 = best.fileUrl; if (best.resolution && best.resolution.id) v.hauteur = best.resolution.id; }
+        if (hls && hls.playlistUrl) v.hls = hls.playlistUrl;
+        if (v.mp4 || v.hls) ok++;
+      } catch (e) { }
+    }
+  }
+  await Promise.all([one(), one(), one(), one(), one(), one()]);
+  return ok + '/' + pt.length;
+});
+
 // ---------- YouTube : API v3 (si clé) ----------
 const YT = process.env.YOUTUBE_API_KEY;
 const ytIso = d => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || ''); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
@@ -117,7 +139,35 @@ if (YT) {
     let n = 0; for (const x of await ytDetails([...ids])) n += await pushYt(x, false);
     return n;
   });
-} else statuts.push({ module: 'youtube-api', ok: false, erreur: 'secret YOUTUBE_API_KEY absent : recherche YouTube désactivée (les chaînes de videos-sources.json restent suivies par flux RSS)' });
+} else {
+  statuts.push({ module: 'youtube-api', ok: false, erreur: 'secret YOUTUBE_API_KEY absent (facultatif) : la page de résultats publique de YouTube est utilisée à la place' });
+  await src('youtube-recherche', async () => {
+    const ago = t => { const m = /(\d+)\s*(seconde|minute|heure|jour|semaine|mois|an)/i.exec(t || ''); if (!m) return null; const n = +m[1], u = m[2].toLowerCase(); const k = { seconde: 1e3, minute: 6e4, heure: 36e5, jour: 864e5, semaine: 6048e5, mois: 2592e6, an: 31536e6 }[u]; return new Date(Date.now() - n * k).toISOString(); };
+    const found = new Map();
+    for (const q of cfg.recherches || ['David Lisnard']) {
+      for (const sp of ['CAI%253D', 'EgIQAQ%253D%253D']) { // plus récentes ; pertinence
+        const r = await get('https://www.youtube.com/results?hl=fr&gl=FR&search_query=' + encodeURIComponent(q) + '&sp=' + sp, { headers: { cookie: 'CONSENT=YES+cb.20210328-17-p0.fr+FX+999; SOCS=CAI' } });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const h = await r.text(); const m = /var ytInitialData = (\{.*?\});<\/script>/s.exec(h);
+        if (!m) throw new Error('page de résultats illisible (consentement ?)');
+        const walk = o => { if (!o || typeof o !== 'object') return; if (o.videoRenderer && o.videoRenderer.videoId) found.set(o.videoRenderer.videoId, o.videoRenderer); for (const k in o) walk(o[k]); };
+        walk(JSON.parse(m[1]));
+      }
+    }
+    let n = 0;
+    for (const [id, x] of found) {
+      const titre = (x.title && x.title.runs || []).map(r => r.text).join(''); const compte = (x.ownerText && x.ownerText.runs || []).map(r => r.text).join('');
+      const desc = (x.detailedMetadataSnippets || []).map(sn => (sn.snippetText && sn.snippetText.runs || []).map(r => r.text).join('')).join(' ');
+      if (!mentions(titre, desc)) continue;
+      const d = ago(x.publishedTimeText && x.publishedTimeText.simpleText); if (!d) continue;
+      const ln = (x.lengthText && x.lengthText.simpleText) || ''; const parts = ln.split(':').map(Number); const dur = parts.length > 1 ? parts.reduce((a, b) => a * 60 + b, 0) : 0;
+      const short = dur > 0 && dur <= 180 ? await isShort(id) : false;
+      add({ plateforme: 'youtube', id, titre, description: desc, compte, date: d, miniature: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg', url: (short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + id, embed: 'https://www.youtube.com/embed/' + id, duree: dur, vertical: short, format: short ? 'short' : 'video', tags: [], dateApprox: true });
+      n++;
+    }
+    return n;
+  });
+}
 
 // ---------- YouTube : flux RSS officiels de chaînes ----------
 await src('youtube-rss', async () => {
