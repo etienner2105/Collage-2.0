@@ -142,7 +142,7 @@ if (YT) {
 } else {
   statuts.push({ module: 'youtube-api', ok: false, erreur: 'secret YOUTUBE_API_KEY absent (facultatif) : la page de résultats publique de YouTube est utilisée à la place' });
   await src('youtube-recherche', async () => {
-    const ago = t => { const m = /(\d+)\s*(seconde|minute|heure|jour|semaine|mois|an)/i.exec(t || ''); if (!m) return null; const n = +m[1], u = m[2].toLowerCase(); const k = { seconde: 1e3, minute: 6e4, heure: 36e5, jour: 864e5, semaine: 6048e5, mois: 2592e6, an: 31536e6 }[u]; return new Date(Date.now() - n * k).toISOString(); };
+    const ago = t => { const m = /(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|seconde|minute|heure|jour|semaine|mois|an)/i.exec(t || ''); if (!m) return null; const n = +m[1], u = m[2].toLowerCase().replace(/s$/, ''); const k = { second: 1e3, seconde: 1e3, minute: 6e4, hour: 36e5, heure: 36e5, day: 864e5, jour: 864e5, week: 6048e5, semaine: 6048e5, month: 2592e6, mois: 2592e6, year: 31536e6, an: 31536e6 }[u]; return k ? new Date(Date.now() - n * k).toISOString() : null; };
     const found = new Map();
     for (const q of cfg.recherches || ['David Lisnard']) {
       for (const sp of ['CAI%253D', 'EgIQAQ%253D%253D']) { // plus récentes ; pertinence
@@ -154,18 +154,18 @@ if (YT) {
         walk(JSON.parse(m[1]));
       }
     }
-    let n = 0, sansMot = 0, sansDate = 0;
+    let n = 0, sansMot = 0, sansDate = 0, ex = '';
     for (const [id, x] of found) {
       const titre = (x.title && x.title.runs || []).map(r => r.text).join(''); const compte = (x.ownerText && x.ownerText.runs || []).map(r => r.text).join('');
       const desc = (x.detailedMetadataSnippets || []).map(sn => (sn.snippetText && sn.snippetText.runs || []).map(r => r.text).join('')).join(' ');
       if (!mentions(titre, desc)) { sansMot++; continue; }
-      const d = ago(x.publishedTimeText && x.publishedTimeText.simpleText); if (!d) { sansDate++; continue; }
+      const d = ago(x.publishedTimeText && x.publishedTimeText.simpleText); if (!d) { sansDate++; if (!ex) ex = JSON.stringify(x.publishedTimeText || null).slice(0, 80); continue; }
       const ln = (x.lengthText && x.lengthText.simpleText) || ''; const parts = ln.split(':').map(Number); const dur = parts.length > 1 ? parts.reduce((a, b) => a * 60 + b, 0) : 0;
       const short = dur > 0 && dur <= 180 ? await isShort(id) : false;
       add({ plateforme: 'youtube', id, titre, description: desc, compte, date: d, miniature: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg', url: (short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + id, embed: 'https://www.youtube.com/embed/' + id, duree: dur, vertical: short, format: short ? 'short' : 'video', tags: [], dateApprox: true });
       n++;
     }
-    return n + ' gardées / ' + found.size + ' trouvées (sans mot-clé ' + sansMot + ', sans date ' + sansDate + ')';
+    return n + ' gardées / ' + found.size + ' trouvées (sans mot-clé ' + sansMot + ', sans date ' + sansDate + (ex ? ', ex. date : « ' + ex + ' »' : '') + ')';
   });
 }
 
