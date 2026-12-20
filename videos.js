@@ -106,7 +106,7 @@
   function all() {
     var hid = {}, seen = {}, out = [];
     hidden().forEach(function (k) { hid[k] = 1; });
-    manual().filter(validManual).map(function (v) { var c = {}; for (var k in v) c[k] = v[k]; c.manuel = true; c.cle = c.plateforme + ':' + c.id; return c; }).concat((ST.auto || []).filter(function (v) { return v && v.cle && okUrl(v.url) && v.date; }))
+    manual().filter(validManual).map(function (v) { var c = {}; for (var k in v) c[k] = v[k]; c.manuel = true; c.cle = c.plateforme + ':' + c.id; return c; }).concat((ST.auto || []).filter(function (v) { return v && v.plateforme !== 'dailymotion' && v.cle && okUrl(v.url) && v.date; }))
       .forEach(function (v) { if (hid[v.cle] || seen[v.cle]) return; seen[v.cle] = 1; out.push(v); });
     return out.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   }
