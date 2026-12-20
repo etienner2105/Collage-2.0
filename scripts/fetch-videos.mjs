@@ -142,7 +142,12 @@ if (YT) {
 } else {
   statuts.push({ module: 'youtube-api', ok: false, erreur: 'secret YOUTUBE_API_KEY absent (facultatif) : la page de résultats publique de YouTube est utilisée à la place' });
   await src('youtube-recherche', async () => {
-    const ago = t => { const m = /(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|seconde|minute|heure|jour|semaine|mois|an)/i.exec(t || ''); if (!m) return null; const n = +m[1], u = m[2].toLowerCase().replace(/s$/, ''); const k = { second: 1e3, seconde: 1e3, minute: 6e4, hour: 36e5, heure: 36e5, day: 864e5, jour: 864e5, week: 6048e5, semaine: 6048e5, month: 2592e6, mois: 2592e6, year: 31536e6, an: 31536e6 }[u]; return k ? new Date(Date.now() - n * k).toISOString() : null; };
+    const ago = t => {
+      const m = /(\d+)\s*(seconds?|secondes?|minutes?|min|hours?|heures?|days?|jours?|weeks?|semaines?|sem|months?|mois|years?|ans?|h|j|s|d|w|y|m)\b/i.exec(t || ''); if (!m) return null;
+      const n = +m[1], u = m[2].toLowerCase(); let k = 0;
+      if (/^(s|sec)/.test(u) && !/^sem/.test(u)) k = 1e3; else if (/^min/.test(u) || u === 'm') k = 6e4; else if (/^h/.test(u)) k = 36e5; else if (/^(d|j)/.test(u)) k = 864e5; else if (/^(w|sem)/.test(u)) k = 6048e5; else if (/^mo/.test(u)) k = 2592e6; else if (/^(y|an)/.test(u)) k = 31536e6;
+      return k ? new Date(Date.now() - n * k).toISOString() : null;
+    };
     const found = new Map();
     for (const q of cfg.recherches || ['David Lisnard']) {
       for (const sp of ['CAI%253D', 'EgIQAQ%253D%253D']) { // plus récentes ; pertinence
