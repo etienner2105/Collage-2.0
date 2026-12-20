@@ -74,8 +74,8 @@ await src('dailymotion', async () => {
 await src('peertube', async () => {
   let n = 0;
   for (const q of cfg.recherches || ['David Lisnard']) {
-    const d = await json('https://sepiasearch.org/api/v1/search/videos?search=' + encodeURIComponent(q) + '&sort=-publishedAt&count=50&languageOneOf=fr');
-    for (const x of d.data || []) {
+    const lots = [await json('https://sepiasearch.org/api/v1/search/videos?search=' + encodeURIComponent(q) + '&sort=-publishedAt&count=50&languageOneOf=fr'), await json('https://sepiasearch.org/api/v1/search/videos?search=' + encodeURIComponent(q) + '&sort=-publishedAt&count=100&durationMax=240')];
+    for (const x of lots.flatMap(d => d.data || [])) {
       if (!mentions(x.name, x.description, (x.tags || []).join(' '))) continue;
       const host = new URL(x.url).origin;
       add({ plateforme: 'peertube', id: x.uuid, titre: x.name, description: x.description, compte: (x.account && (x.account.displayName || x.account.name)) || (x.channel && x.channel.displayName), date: x.publishedAt, miniature: x.thumbnailUrl || (host + (x.thumbnailPath || '')), url: x.url, embed: host + '/videos/embed/' + x.uuid, duree: x.duration, vertical: false, format: x.duration < 70 ? 'short' : 'video', tags: x.tags || [] });
