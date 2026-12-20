@@ -55,6 +55,7 @@ function add(v) {
 
 // ---------- Dailymotion (API publique, sans clé) ----------
 await src('dailymotion', async () => {
+  if (!cfg.dailymotion) return 'désactivé (publicités du lecteur)';
   let n = 0;
   for (const q of cfg.recherches || ['David Lisnard']) {
     const f = 'id,title,description,created_time,owner.screenname,owner.username,thumbnail_480_url,duration,tags,aspect_ratio,url,embed_url,allow_embed';

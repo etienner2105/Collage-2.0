@@ -47,7 +47,7 @@ jobs:
             if(fs.existsSync(k+'videos-auto.json')){
               const old=JSON.parse(fs.readFileSync(k+'videos-auto.json','utf8'));
               const ids=new Set(n.videos.map(v=>v.cle));
-              const kept=(old.videos||[]).filter(v=>!ids.has(v.cle)&&v.embeddable===true);
+              const kept=(old.videos||[]).filter(v=>!ids.has(v.cle)&&v.embeddable===true&&v.plateforme!=='dailymotion');
               if(kept.length){ n.videos=n.videos.concat(kept); n.statuts.push({module:'historique',ok:true,n:kept.length}); }
             }
             n.videos.sort((a,b)=>b.date.localeCompare(a.date)); n.videos=n.videos.slice(0,600);
