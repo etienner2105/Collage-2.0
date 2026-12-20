@@ -10,7 +10,7 @@
   var okUrl = function (u) { return /^https:\/\//i.test(u || '') ? u : ''; };
   var CATS = [['all', 'Toutes les vidéos'], ['interviews', 'Interviews'], ['discours', 'Discours et meetings'], ['actus', 'Actualités et médias'], ['extraits', 'Extraits et réactions'], ['reseaux', 'Réseaux sociaux']];
   var PLAT = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', dailymotion: 'Dailymotion', peertube: 'PeerTube' };
-  var ST = { auto: null, loaded: false, err: '', maj: '', statuts: [], filter: 'all', n: 8, active: null, sound: false, form: false, busy: false };
+  var ST = { auto: null, loaded: false, err: '', maj: '', statuts: [], filter: 'all', long: false, n: 8, active: null, sound: false, form: false, busy: false };
   var VID = window.VID = {};
   var root, feed, timer, io, sig = '';
 
@@ -110,6 +110,8 @@
       .forEach(function (v) { if (hid[v.cle] || seen[v.cle]) return; seen[v.cle] = 1; out.push(v); });
     return out.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   }
+  var MAXC = 180; // capsules : 3 minutes au plus ; durée inconnue (ajout manuel, TikTok, Instagram) = acceptée
+  function capsule(v) { return ST.long || !v.duree || v.duree <= MAXC || v.format === 'short' || v.plateforme === 'tiktok' || v.plateforme === 'instagram'; }
   function inCat(v, c) { if (c === 'all') return true; if (c === 'reseaux') return v.categorie === 'reseaux' || v.plateforme === 'tiktok' || v.plateforme === 'instagram' || v.format === 'short'; return v.categorie === c; }
 
   /* ---------- rendu ---------- */
@@ -145,17 +147,17 @@
     return '<div class="vid-top"><div class="vid-chips" role="group" aria-label="Filtres">' + CATS.map(function (c) {
       var n = list.filter(function (v) { return inCat(v, c[0]); }).length;
       return '<button type="button" class="vid-chip" data-a="f" data-f="' + c[0] + '" aria-pressed="' + (ST.filter === c[0]) + '">' + c[1] + ' <i>' + n + '</i></button>';
-    }).join('') + '</div>' + (A().S && A().S.canWrite ? '<button type="button" class="vid-add" data-a="add" aria-label="Ajouter une vidéo" title="Ajouter une vidéo (TikTok, Instagram, YouTube…)">+</button>' : '') + '</div>';
+    }).join('') + '<button type="button" class="vid-chip" data-a="long" aria-pressed="' + ST.long + '" title="Inclure aussi les vidéos de plus de 3 minutes">+ longues vidéos</button></div>' + (A().S && A().S.canWrite ? '<button type="button" class="vid-add" data-a="add" aria-label="Ajouter une vidéo" title="Ajouter une vidéo (TikTok, Instagram, YouTube…)">+</button>' : '') + '</div>';
   }
   function emptyHtml(list) {
-    var why = !ST.loaded ? '<p>Chargement des vidéos…</p>' : list.length ? '<p>Aucune vidéo dans cette catégorie pour le moment.</p>'
+    var why = !ST.loaded ? '<p>Chargement des vidéos…</p>' : list.length ? '<p>Aucune capsule dans cette catégorie pour le moment (touchez « + longues vidéos » pour tout voir).</p>'
       : '<p>Aucune vidéo n’a encore été collectée.' + (ST.err ? ' (' + ESC(ST.err) + ')' : '') + '</p><p>Le robot interroge Dailymotion, PeerTube et YouTube toutes les deux heures et ne garde que les vidéos dont le titre, la description ou les tags citent « Lisnard ». TikTok et Instagram n’offrent pas de recherche gratuite : ajoutez-les avec le bouton +.</p>';
     return '<div class="vid-empty"><h2>Vidéos</h2>' + why + (A().S && A().S.canWrite ? '<button class="btn primary" type="button" data-a="add">Ajouter une vidéo</button>' : '') + '</div>';
   }
-  function buildSig(list) { return [ST.filter, ST.n, ST.loaded, ST.err, A().S && A().S.canWrite, list.map(function (v) { return v.cle; }).join(',')].join('|'); }
+  function buildSig(list) { return [ST.filter, ST.long, ST.n, ST.loaded, ST.err, A().S && A().S.canWrite, list.map(function (v) { return v.cle; }).join(',')].join('|'); }
   function refresh(force) {
     if (!root) return;
-    var list = all(), cur = list.filter(function (v) { return inCat(v, ST.filter); });
+    var list = all().filter(capsule), cur = list.filter(function (v) { return inCat(v, ST.filter); });
     var s = buildSig(list); if (!force && s === sig) return;
     sig = s;
     var keep = ST.active, pos = feed ? feed.scrollTop : 0, sheet = root.querySelector('.vid-sheet');
@@ -286,6 +288,7 @@
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b || !root.contains(b)) return; var a = b.dataset.a, s = b.closest('.vid-s');
       if (a === 'f') { ST.filter = b.dataset.f; ST.n = 8; ST.active = null; sig = ''; refresh(true); if (feed) feed.scrollTop = 0; }
+      else if (a === 'long') { ST.long = !ST.long; ST.n = 8; ST.active = null; sig = ''; refresh(true); if (feed) feed.scrollTop = 0; }
       else if (a === 'play') mount(s, true);
       else if (a === 'share') { var v = byKey(s.dataset.k); if (v && window.FX3) FX3.share({ title: v.titre, text: v.titre + (v.compte ? ' — ' + v.compte : ''), url: v.url }); }
       else if (a === 'snd') { ST.sound = !ST.sound; var nv = s.querySelector('video'); if (nv) { nv.muted = !ST.sound; if (ST.sound) nv.play().catch(function () { }); } var fr = s.querySelector('iframe'); if (fr && fr.contentWindow) { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: ST.sound ? 'unMute' : 'mute', args: [] }), '*'); if (ST.sound) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*'); } catch (x) { } } root.querySelectorAll('[data-a="snd"]').forEach(function (x) { x.innerHTML = ST.sound ? IC.snd : IC.mute; }); }
