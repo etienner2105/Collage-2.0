@@ -1,7 +1,0 @@
-{
-  "_aide": "Chaînes YouTube suivies en plus de la recherche. Ajoutez un identifiant de chaîne (UC…) ou un @handle : seules les vidéos dont le titre, la description ou les tags mentionnent « Lisnard » sont gardées, sauf pour les chaînes marquées \"officielle\": true.",
-  "dailymotion": false,
-  "motCle": ["lisnard"],
-  "chainesYoutube": [],
-  "recherches": ["David Lisnard", "Lisnard", "Lisnard extrait", "Lisnard shorts", "Lisnard clash", "Lisnard réponse", "Lisnard discours", "Lisnard interview"]
-}
