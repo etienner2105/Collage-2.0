@@ -101,11 +101,11 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeBtn);
 
   /* ===== Palette de commandes ===== */
-  var LAB = { tableau: 'Tableau de bord', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', videos: 'Vidéos', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', jeu: 'Jeux', dlai: 'DL AI' };
+  var LAB = { tableau: 'Tableau de bord', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', jeu: 'Jeux', dlai: 'DL AI' };
   var palEl = null, palSel = 0, palList = [], palFocus = null;
   function commands() {
     var c = [], tabs = {}; $$('[data-act="tab"]').forEach(function (b) { tabs[b.dataset.tab] = 1; });
-    Object.keys(LAB).forEach(function (id) { if (tabs[id] || id === 'dlai' || id === 'fil' || id === 'videos') c.push({ t: 'Aller à : ' + LAB[id], k: 'Navigation', f: function () { go('tab', { tab: id }); } }); });
+    Object.keys(LAB).forEach(function (id) { if (tabs[id] || id === 'dlai' || id === 'fil') c.push({ t: 'Aller à : ' + LAB[id], k: 'Navigation', f: function () { go('tab', { tab: id }); } }); });
     try { if (window.FX3 && FX3.commands) c = c.concat(FX3.commands()); } catch (e) { }
     c.push({ t: isDark() ? 'Passer en mode clair' : 'Passer en mode sombre', k: 'Apparence', f: function () { themeToggle(null); } });
     c.push({ t: 'Mode automatique (suivre l\'appareil)', k: 'Apparence', f: function () { themeSet('auto'); } });

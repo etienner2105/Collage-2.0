@@ -10,8 +10,8 @@
   var fxOn = function () { return H.classList.contains('fx-on'); };
   var okUrl = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
   var LABEL = { presse: 'Presse', declaration: 'Interview / déclaration', politique: 'Politique', officiel: 'Publication officielle' };
-  var TABNAME = { tableau: 'Accueil', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', videos: 'Vidéos', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', dlai: 'DL AI', jeu: 'Jeux' };
-  var GROUP = { tableau: 'Pilotage', panneaux: 'Terrain', carte: 'Terrain', tournee: 'Terrain', actus: 'Veille', fil: 'Veille', videos: 'Veille', archives: 'Veille', docs: 'Veille', cockpit: 'Présidentielle', dlai: 'Présidentielle', jeu: 'Détente' };
+  var TABNAME = { tableau: 'Accueil', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', dlai: 'DL AI', jeu: 'Jeux' };
+  var GROUP = { tableau: 'Pilotage', panneaux: 'Terrain', carte: 'Terrain', tournee: 'Terrain', actus: 'Veille', fil: 'Veille', archives: 'Veille', docs: 'Veille', cockpit: 'Présidentielle', dlai: 'Présidentielle', jeu: 'Détente' };
   var FX3 = window.FX3 = { st: { ftype: 'all', fn: 20 } };
   function go(act, data) { var b = D.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = act; Object.keys(data || {}).forEach(function (k) { b.dataset[k] = data[k]; }); D.body.appendChild(b); b.click(); b.remove(); }
   var notify = function (o) { try { return window.FX2 && FX2.notify(o); } catch (e) { } };
