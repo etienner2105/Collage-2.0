@@ -6,7 +6,7 @@ import path from 'node:path';
 const out = process.argv[2] || './out'; fs.mkdirSync(out, { recursive: true });
 const UA = 'Mozilla/5.0 (compatible; DL2027-veille/1.0)';
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const dec = s => String(s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#8217;/g, '’').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const dec = s => String(s || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&nbsp;/g, ' ').replace(/&#8217;/g, '’').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const statuts = [], items = [];
 async function get(url) { const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000); try { const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'fr-FR' }, signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); } finally { clearTimeout(t); } }
 async function src(name, fn) { try { statuts.push({ module: name, ok: true, n: await fn() }); } catch (e) { statuts.push({ module: name, ok: false, erreur: String(e.message || e).slice(0, 150) }); } }
@@ -18,17 +18,17 @@ const THEMES = [
   ['Éducation, école et jeunesse', ['ecole', 'education', 'eleve', 'professeur', 'enseignant', 'universite', 'jeunesse', 'baccalaureat']],
   ['Sécurité, justice et autorité', ['securite', 'police', 'justice', 'prison', 'delinquance', 'mineur', 'emeute', 'autorite', 'narcotrafic', 'cedh']],
   ['Immigration et intégration', ['immigration', 'migrant', 'titre de sejour', 'naturalisation', 'droit du sol', 'expulsion', 'algerie', 'asile', 'integration']],
-  ['Institutions et démocratie', ['institution', 'constitution', 'referendum', 'democratie', 'parlement', 'presidentielle', 'primaire', 'parrainage', 'article 49']],
+  ['Institutions et démocratie', ['institution', 'constitution', 'referendum', 'democratie', 'parlement', 'primaire', 'parrainage', 'article 49']],
   ['Décentralisation et collectivités locales', ['decentralisation', 'collectivite', 'maires', 'amf', 'commune', 'region', 'departement', 'zan']],
   ['Santé et protection sociale', ['sante', 'hopital', 'secu', 'assurance maladie', 'medecin', 'protection sociale', 'pharmac']],
-  ['Agriculture et ruralité', ['agricul', 'agriculteur', 'pac ', 'ruralite', 'mercosur', 'paysan']],
+  ['Agriculture et ruralité', ['agricul', 'agriculteur', 'ruralite', 'mercosur', 'paysan']],
   ['Écologie, énergie et nucléaire', ['nucleaire', 'energie', 'ecologie', 'eolien', 'climat', 'electricite', 'renouvelable']],
   ['Défense, diplomatie et souveraineté', ['defense', 'armee', 'otan', 'ukraine', 'diplomatie', 'souverainete', 'russie', 'dissuasion']],
   ['Culture, patrimoine et identité nationale', ['culture', 'patrimoine', 'identite', 'langue francaise', 'laicite']],
-  ['Europe et politique internationale', ['europe', 'bruxelles', 'commission europeenne', 'ue ', 'international', 'commerce']],
+  ['Europe et politique internationale', ['europe', 'bruxelles', 'commission europeenne', 'union europeenne', 'international', 'commerce']],
   ['Bureaucratie, libertés et entreprise', ['bureaucratie', 'normes', 'simplification', 'liberte', 'administration', 'precaution']]
 ];
-function theme(t) { const h = ' ' + norm(t) + ' '; let best = null, n = 0; for (const [l, ks] of THEMES) { const c = ks.filter(k => h.includes(k)).length; if (c > n) { n = c; best = l; } } return best; }
+function theme(t) { const h = ' ' + norm(t).replace(/securite sociale/g, 'secu sociale') + ' '; let best = null, n = 0; for (const [l, ks] of THEMES) { const c = ks.filter(k => h.includes(k)).length; if (c > n) { n = c; best = l; } } return best; }
 function type(t, official) {
   const h = norm(t); if (official) return 'officiel';
   if (/interview|entretien|invite|face a|sur (bfm|cnews|lci|rtl|europe 1|france inter|sud radio)|grand oral|podcast/.test(h)) return 'interview';
