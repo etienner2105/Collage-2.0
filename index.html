@@ -10,6 +10,7 @@
 <script src="documentation.js"></script>
 <script src="arguments.js"></script>
 <script src="argus.js"></script>
+<script src="glass.js" defer></script>
 <script src="cockpit.js"></script>
 <script src="cockpit2.js"></script>
 <script src="jeu.js"></script>
@@ -455,6 +456,7 @@ svg.wk .bar.sel{stroke:var(--accent); stroke-width:1.5}
 
 <link rel="stylesheet" href="charte.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="glass.css">
 </head>
 <body>
 <style>#fx-pre .plg{width:84px;height:92px;overflow:visible}#fx-pre .plg .p1{stroke-dasharray:100;stroke-dashoffset:100;animation:fxdraw 1.3s .15s cubic-bezier(.4,0,.2,1) forwards}#fx-pre .plg .p2,#fx-pre .plg text{opacity:0;animation:fxpop .6s .9s ease forwards}@keyframes fxdraw{to{stroke-dashoffset:0}}@keyframes fxpop{to{opacity:1}}@media (prefers-reduced-motion:reduce){#fx-pre .plg .p1{animation:none;stroke-dashoffset:0}#fx-pre .plg .p2,#fx-pre .plg text{animation:none;opacity:1}}#fx-pre .slo{font:900 clamp(2.4rem,11vw,3.6rem)/1 "Lexend","Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em;background:linear-gradient(95deg,#f1a257,#f6d77d);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:-2px}#fx-pre b{font-weight:800!important;font-size:1.5rem!important;letter-spacing:.14em!important}#fx-pre{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(135deg,#1b1888,#2e2bb8 55%,#3b3fd0);background-size:200% 200%;animation:fxgrad 6s ease infinite;color:#fff;transition:opacity .6s ease,visibility .6s,transform .6s}#fx-pre.out{opacity:0;visibility:hidden;transform:scale(1.04)}#fx-pre .pr{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;animation:fxpre .9s cubic-bezier(.22,1.2,.36,1) both}#fx-pre b{font:700 2.6rem/1 "Lexend","Helvetica Neue",Arial,sans-serif;letter-spacing:.02em}#fx-pre small{font:600 .72rem "Lexend",Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#f6d77d}#fx-pre .ln{width:160px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#fx-pre .ln i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,#f6d77d,transparent);animation:fxln 1.1s ease-in-out infinite}@keyframes fxln{from{transform:translateX(-120%)}to{transform:translateX(320%)}}@keyframes fxpre{from{opacity:0;transform:translateY(14px) scale(.94)}}@media (prefers-reduced-motion:reduce){#fx-pre,#fx-pre .pr,#fx-pre .ln i{animation:none}}@keyframes fxgrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}</style>
@@ -487,7 +489,7 @@ svg.wk .bar.sel{stroke:var(--accent); stroke-width:1.5}
     </div>
   </div>
 </div>
-<nav class="tabbar" id="tabbar" aria-label="Navigation principale"></nav>
+<div class="glass" id="glass"><i class="g-ind" id="gInd" aria-hidden="true"></i><nav class="tabbar" id="tabbar" aria-label="Navigation principale"></nav></div>
 <div class="popwrap" id="popwrap" hidden>
   <div class="popback" data-act="pop-close"></div>
   <div class="pop" id="pop" role="dialog" aria-modal="true"></div>
@@ -970,7 +972,7 @@ function welcomeBlock0(){
   if(n) sub+=' '+n+(n>1?' nouvelles actualités à lire.':' nouvelle actualité à lire.');
   var sc=function(a,attr,ic,l){ return '<button type="button" class="shortcut" data-act="'+a+'"'+attr+'>'+icon(ic)+l+'</button>'; };
   return '<section class="welcome" aria-label="Bienvenue"><div><h2>'+g+(nm?' '+esc(nm):'')+'</h2><p>'+esc(sub)+'</p></div><div class="shortcuts">'
-    +(S.canWrite?sc('add-panel','','plus','Ajouter un panneau'):'')+sc('tab',' data-tab="panneaux"','panel','Panneaux')+sc('tab',' data-tab="carte"','map','Carte')+sc('tab',' data-tab="tournee"','route','Tournée')+sc('tab',' data-tab="docs"','book','Documentation')+'</div></section>';
+    +(S.canWrite?sc('add-panel','','plus','Ajouter un panneau'):'')+sc('tab',' data-tab="panneaux"','panel','Panneaux')+sc('tab',' data-tab="carte"','map','Carte')+sc('tab',' data-tab="tournee"','route','Tournée')+sc('tab',' data-tab="docs"','book','Argumentation')+'</div></section>';
 }
 function newsMini(){
   var items=activeItems().slice(0,4);
@@ -1308,8 +1310,10 @@ function renderChrome(){
   var nm=S.me.name,cur=sec(S.tab);
   $('#brandSide').innerHTML=WORDMARK; $('#brandTop').innerHTML=LOGO;
   $('#nav').innerHTML=NAV_GROUPS.map(function(g){ return '<div class="nav-group"><span class="nav-label">'+g[0]+'</span>'+g[1].map(function(id){ var x=sec(id); return '<button type="button" data-act="tab" data-tab="'+id+'"'+(S.tab===id?' aria-current="page"':'')+' title="'+x[1]+'" aria-label="'+x[1]+'">'+icon(x[2])+'<span class="nl">'+x[1]+'</span>'+badgeFor(id)+'</button>'; }).join('')+'</div>'; }).join('');
-  $('#tabbar').innerHTML=TAB_ITEMS.map(function(id){ var x=sec(id); return '<button type="button" data-act="tab" data-tab="'+id+'"'+(S.tab===id?' aria-current="page"':'')+'>'+icon(x[2])+'<span>'+x[3]+'</span>'+badgeFor(id)+'</button>'; }).join('')
-    +'<button type="button" data-act="more"'+(['tournee','docs'].indexOf(S.tab)>=0?' aria-current="page"':'')+'>'+icon('more')+'<span>Plus</span></button>';
+  var GORDER=['tableau','panneaux','carte','tournee','actus','fil','docs','cockpit','dlai','jeu'].filter(function(id){ return TABS.indexOf(id)>=0; });
+  $('#tabbar').innerHTML=GORDER.map(function(id){ var x=sec(id),m=TAB_ITEMS.indexOf(id)<0; return '<button type="button" class="g-it'+(m?' g-more':'')+'" data-act="tab" data-tab="'+id+'"'+(S.tab===id?' aria-current="page"':'')+'><span class="g-ic">'+icon(x[2])+'</span><span class="g-lb">'+x[3]+'</span>'+badgeFor(id)+'</button>'; }).join('')
+    +'<button type="button" class="g-it g-plus" data-act="more"'+(TAB_ITEMS.indexOf(S.tab)<0?' aria-current="page"':'')+'><span class="g-ic">'+icon('more')+'</span><span class="g-lb">Plus</span></button>';
+  if(window.GLASS) GLASS.sync();
   $('#sideFoot').innerHTML='<button type="button" class="profile" data-act="settings" aria-label="Paramètres et profil"><span class="avatar">'+esc(nm?initials(nm):'?')+'</span><span class="pf-t"><b>'+esc(nm||'Ton prénom')+'</b><small>Équipe DL 2027</small></span>'+icon('gear')+'</button>';
   $('#userChip').innerHTML='<span class="avatar">'+esc(nm?initials(nm):'?')+'</span><span class="un">'+esc(nm||'Ton prénom')+'</span>'+icon('gear');
   $('#pageTitle').textContent=S.newsOpen?'Actualité':cur?cur[1]:''; $('#pageDate').textContent=todayLabel();
