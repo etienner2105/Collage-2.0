@@ -39,27 +39,40 @@ function type(t, official) {
 }
 const intervention = t => /lisnard/.test(norm(t)) && /(propose|veut|annonce|promet|defend|plaide|appelle|reclame|dit|affirme|estime|presente|programme|entretien|interview|discours|meeting|tribune|invite|reforme|mesure|baisse|supprim|refer|contre|pour )/.test(norm(t));
 
-await src('google-actualites', async () => {
-  let n = 0;
-  for (const q of ['"David Lisnard"', '"Lisnard" programme présidentielle', '"Lisnard" propose', '"Lisnard" interview', '"Lisnard" meeting discours']) {
-    const xml = await get('https://news.google.com/rss/search?hl=fr&gl=FR&ceid=FR:fr&q=' + encodeURIComponent(q + ' when:30d'));
-    for (const e of xml.split('<item>').slice(1)) {
-      const g = re => { const m = re.exec(e); return m ? dec(m[1]) : ''; };
-      let titre = g(/<title>([\s\S]*?)<\/title>/), media = g(/<source[^>]*>([\s\S]*?)<\/source>/);
-      if (media && titre.endsWith(' - ' + media)) titre = titre.slice(0, -(media.length + 3));
-      const url = g(/<link>([\s\S]*?)<\/link>/), date = g(/<pubDate>([\s\S]*?)<\/pubDate>/);
-      if (!titre || !/^https:\/\//.test(url) || isNaN(Date.parse(date)) || !intervention(titre)) continue;
-      items.push({ titre, media: media || 'Presse', url, date: new Date(date).toISOString(), type: type(titre, false), theme: theme(titre) });
-      n++;
-    }
+const pause = ms => new Promise(r => setTimeout(r, ms));
+function parseRss(xml, bing) {
+  const res = [];
+  for (const e of xml.split('<item>').slice(1)) {
+    const g = re => { const m = re.exec(e); return m ? dec(m[1]) : ''; };
+    let titre = g(/<title>([\s\S]*?)<\/title>/), media = g(/<source[^>]*>([\s\S]*?)<\/source>/) || g(/<News:Source>([\s\S]*?)<\/News:Source>/);
+    if (media && titre.endsWith(' - ' + media)) titre = titre.slice(0, -(media.length + 3));
+    let url = g(/<link>([\s\S]*?)<\/link>/); const m = /[?&]url=([^&]+)/.exec(url); if (bing && m) url = decodeURIComponent(m[1]);
+    const date = g(/<pubDate>([\s\S]*?)<\/pubDate>/);
+    if (!titre || !/^https:\/\//.test(url) || isNaN(Date.parse(date)) || !intervention(titre)) continue;
+    res.push({ titre, media: media || 'Presse', url, date: new Date(date).toISOString(), type: type(titre, false), theme: theme(titre) });
   }
-  return n;
-});
+  return res;
+}
+async function rssSource(name, urls, bing) {
+  await src(name, async () => {
+    let n = 0, ok = 0, err = '';
+    for (const u of urls) {
+      try { const r = parseRss(await get(u), bing); items.push(...r); n += r.length; ok++; } catch (e) { err = String(e.message); }
+      await pause(4000);
+    }
+    if (!ok) throw new Error(err || 'aucune réponse');
+    return n;
+  });
+}
+const QS = ['"David Lisnard"', '"Lisnard" programme', '"Lisnard" propose'];
+await rssSource('google-actualites', QS.map(q => 'https://news.google.com/rss/search?hl=fr&gl=FR&ceid=FR:fr&q=' + encodeURIComponent(q + ' when:30d')), false);
+await rssSource('bing-actualites', QS.map(q => 'https://www.bing.com/news/search?format=rss&setlang=fr&mkt=fr-FR&q=' + encodeURIComponent(q)), true);
+
 await src('nouvelle-energie', async () => {
-  let n = 0, err = [];
-  for (const u of ['https://www.unenouvelleenergie.fr/feed/', 'https://www.unenouvelleenergie.fr/actualites/feed/']) {
+  const base = 'https://www.unenouvelleenergie.fr'; let n = 0; const err = [];
+  for (const u of ['/feed/', '/actualites/feed/', '/category/actualites/feed/']) {
     try {
-      const xml = await get(u);
+      const xml = await get(base + u);
       for (const e of xml.split('<item>').slice(1)) {
         const g = re => { const m = re.exec(e); return m ? dec(m[1]) : ''; };
         const titre = g(/<title>([\s\S]*?)<\/title>/), url = g(/<link>([\s\S]*?)<\/link>/), date = g(/<pubDate>([\s\S]*?)<\/pubDate>/);
@@ -67,11 +80,25 @@ await src('nouvelle-energie', async () => {
         items.push({ titre, media: 'Nouvelle Énergie (site officiel)', url, date: new Date(date).toISOString(), type: type(titre, true), theme: theme(titre + ' ' + g(/<description>([\s\S]*?)<\/description>/)) });
         n++;
       }
-      break;
-    } catch (e) { err.push(String(e.message)); }
+      if (n) return n;
+    } catch (e) { err.push(u + ' ' + e.message); }
   }
-  if (!n && err.length) throw new Error(err.join(' ; '));
-  return n;
+  // repli : plan du site (adresses et dates de modification réelles ; titre tiré de l'adresse)
+  for (const u of ['/wp-sitemap-posts-post-1.xml', '/post-sitemap.xml', '/sitemap.xml']) {
+    try {
+      const xml = await get(base + u);
+      for (const e of xml.split('<url>').slice(1)) {
+        const loc = (/<loc>([^<]+)/.exec(e) || [])[1], mod = (/<lastmod>([^<]+)/.exec(e) || [])[1];
+        if (!loc || !mod || isNaN(Date.parse(mod)) || Date.now() - Date.parse(mod) > 90 * 864e5) continue;
+        const slug = decodeURIComponent(loc.replace(/\/$/, '').split('/').pop() || ''); if (slug.length < 12) continue;
+        const titre = slug.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+        items.push({ titre, media: 'Nouvelle Énergie (site officiel)', url: loc, date: new Date(mod).toISOString(), type: 'officiel', theme: theme(titre) });
+        n++;
+      }
+      if (n) return n + ' (plan du site)';
+    } catch (e) { err.push(u + ' ' + e.message); }
+  }
+  throw new Error(err.join(' ; ').slice(0, 300));
 });
 
 const seen = new Set(), uniq = [];
