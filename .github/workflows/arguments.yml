@@ -1,0 +1,64 @@
+name: Veille argumentation
+
+# Détecte les nouvelles prises de parole de David Lisnard (flux publics) et publie arguments-auto.json sur la branche « data ».
+# L'historique est conservé ; un échec de source n'efface rien.
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fetch-arguments.mjs
+      - .github/workflows/arguments.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arguments
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Détecter les interventions
+        run: node scripts/fetch-arguments.mjs "$RUNNER_TEMP/out"
+      - name: Fusionner avec la branche data
+        run: |
+          set -e
+          git fetch --depth=1 origin data
+          mkdir -p "$RUNNER_TEMP/keep"
+          for f in $(git ls-tree --name-only FETCH_HEAD); do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/keep/$f"; done
+          node -e "
+            const fs=require('fs'),o=process.env.RUNNER_TEMP+'/out/',k=process.env.RUNNER_TEMP+'/keep/';
+            const n=JSON.parse(fs.readFileSync(o+'arguments-auto.json','utf8'));
+            const now=new Date().toISOString();
+            let old={items:[]}; if(fs.existsSync(k+'arguments-auto.json')) old=JSON.parse(fs.readFileSync(k+'arguments-auto.json','utf8'));
+            const prev=new Map((old.items||[]).map(v=>[v.id,v]));
+            n.items.forEach(v=>{ v.detecte=(prev.get(v.id)&&prev.get(v.id).detecte)||now; });
+            const ids=new Set(n.items.map(v=>v.id));
+            n.items=n.items.concat((old.items||[]).filter(v=>!ids.has(v.id)));
+            n.items.sort((a,b)=>b.date.localeCompare(a.date)); n.items=n.items.slice(0,400);
+            fs.writeFileSync(o+'arguments-auto.json',JSON.stringify(n)+'\n');
+          "
+      - name: Publier sur la branche data
+        run: |
+          set -e
+          git config user.name "dl2027-arguments"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan data-new
+          git rm -rf . -q
+          cp "$RUNNER_TEMP"/keep/* . 2>/dev/null || true
+          cp "$RUNNER_TEMP"/out/arguments-auto.json .
+          git add -A
+          git commit -q -m "Veille argumentation du $(date -u +%F' '%R) UTC"
+          git push -f origin data-new:data
