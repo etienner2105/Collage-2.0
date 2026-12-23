@@ -10,8 +10,8 @@
   var fxOn = function () { return H.classList.contains('fx-on'); };
   var okUrl = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
   var LABEL = { presse: 'Presse', declaration: 'Interview / déclaration', politique: 'Politique', officiel: 'Publication officielle' };
-  var TABNAME = { tableau: 'Accueil', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', dlai: 'DL AI', jeu: 'Jeux' };
-  var GROUP = { tableau: 'Pilotage', panneaux: 'Terrain', carte: 'Terrain', tournee: 'Terrain', actus: 'Veille', fil: 'Veille', archives: 'Veille', docs: 'Veille', cockpit: 'Présidentielle', dlai: 'Présidentielle', jeu: 'Détente' };
+  var TABNAME = { tableau: 'Accueil', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', docs: 'Argumentation', cockpit: 'Cockpit', dlai: 'DL AI', jeu: 'Jeux' };
+  var GROUP = { tableau: 'Pilotage', panneaux: 'Terrain', carte: 'Terrain', tournee: 'Terrain', actus: 'Veille', fil: 'Veille', docs: 'Veille', cockpit: 'Présidentielle', dlai: 'Présidentielle', jeu: 'Détente' };
   var FX3 = window.FX3 = { st: { ftype: 'all', fn: 20 } };
   function go(act, data) { var b = D.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.act = act; Object.keys(data || {}).forEach(function (k) { b.dataset[k] = data[k]; }); D.body.appendChild(b); b.click(); b.remove(); }
   var notify = function (o) { try { return window.FX2 && FX2.notify(o); } catch (e) { } };
@@ -171,7 +171,7 @@
     var host = $('.content'); if (!host || $('#fx-foot')) return; var yr = new Date().getFullYear(), f = D.createElement('footer'); f.id = 'fx-foot';
     var link = function (t, l) { return '<button type="button" data-act="tab" data-tab="' + t + '">' + l + '</button>'; };
     f.innerHTML = '<div class="ft-top"><div class="ft-brand"><span class="ft-logo">' + (window.LOGO_SVG || '') + '</span><div><b>DL 2027</b><strong class="sig">L’espoir</strong></div></div>'
-      + '<nav class="ft-nav" aria-label="Plan de l\'application"><div><h4>Pilotage</h4>' + link('tableau', 'Tableau de bord') + link('panneaux', 'Panneaux') + link('carte', 'Carte') + link('tournee', 'Tournée') + '</div><div><h4>Veille</h4>' + link('actus', 'Actualités') + link('fil', 'Fil d\'actualité') + link('archives', 'Archives') + '</div><div><h4>Présidentielle</h4>' + link('cockpit', 'Cockpit') + link('dlai', 'DL AI') + link('docs', 'Documentation') + link('jeu', 'Jeux') + '</div>'
+      + '<nav class="ft-nav" aria-label="Plan de l\'application"><div><h4>Pilotage</h4>' + link('tableau', 'Tableau de bord') + link('panneaux', 'Panneaux') + link('carte', 'Carte') + link('tournee', 'Tournée') + '</div><div><h4>Veille</h4>' + link('actus', 'Actualités') + link('fil', 'Fil d\'actualité') + '</div><div><h4>Présidentielle</h4>' + link('cockpit', 'Cockpit') + link('dlai', 'DL AI') + link('docs', 'Argumentation') + link('jeu', 'Jeux') + '</div>'
       + '<div><h4>Outils</h4><button type="button" data-ft="fav">Mes favoris <span class="fx-favcount" hidden></span></button><button type="button" data-ft="pal">Palette de commandes</button><button type="button" data-ft="keys">Raccourcis clavier</button><button type="button" data-ft="share">Partager l\'application</button></div></nav></div>'
       + '<div class="ft-bot"><p>© ' + yr + ' DL 2027 · Application de suivi de l\'équipe.</p><p>Les actualités proviennent de sources publiques et renvoient vers l\'article original.</p><button type="button" data-ft="top">Haut de page ↑</button></div>';
     host.appendChild(f); updFav();
@@ -209,7 +209,7 @@
     c.push({ t: 'Raccourcis clavier', k: 'Aide', f: function () { help(); } });
     return c;
   };
-  var KEYS = { d: 'tableau', p: 'panneaux', c: 'carte', t: 'tournee', a: 'actus', f: 'fil', r: 'archives', o: 'docs', k: 'cockpit', i: 'dlai', j: 'jeu' }, gk = 0, hlp = null;
+  var KEYS = { d: 'tableau', p: 'panneaux', c: 'carte', t: 'tournee', a: 'actus', f: 'fil', o: 'docs', k: 'cockpit', i: 'dlai', j: 'jeu' }, gk = 0, hlp = null;
   function help() {
     if (hlp) { hlp.remove(); hlp = null; return; } hlp = D.createElement('div'); hlp.id = 'fx-help'; hlp.innerHTML = '<div class="fx-fav-bg"></div><div class="fx-al-box" role="dialog" aria-modal="true" aria-label="Raccourcis clavier"><h2>Raccourcis clavier</h2><ul>' + [['Ctrl / ⌘ + K', 'Palette de commandes'], ['/', 'Rechercher'], ['G puis D', 'Tableau de bord'], ['G puis A', 'Actualités'], ['G puis F', 'Fil d\'actualité'], ['G puis P', 'Panneaux'], ['G puis C', 'Carte'], ['G puis K', 'Cockpit'], ['G puis I', 'DL AI'], ['G puis V', 'Mes favoris'], ['?', 'Cette aide'], ['Échap', 'Fermer']].map(function (r) { return '<li><kbd>' + r[0] + '</kbd><span>' + r[1] + '</span></li>'; }).join('') + '</ul><button type="button" class="btn primary" data-hlp="x">Fermer</button></div>';
     D.body.appendChild(hlp); hlp.addEventListener('click', function (e) { if (e.target.classList.contains('fx-fav-bg') || e.target.dataset.hlp) { hlp.remove(); hlp = null; } }); var b = $('button', hlp); b && b.focus();

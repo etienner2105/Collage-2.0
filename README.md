@@ -17,7 +17,8 @@ Chaque personne ouvre le site, saisit le code d'équipe une fois sur son apparei
 
 ## Actualités et documentation
 
-- **Documentation** : les fiches sont dans `documentation.js`. Chaque chiffre y porte sa source et sa date. Pour ajouter ou corriger une fiche, modifie ce fichier.
+- **Argumentation** : les prises de position de David Lisnard sont dans `arguments.js` (chaque fiche : sujet, position, argumentation, propositions, chiffres, citations, sources datées, points à vérifier, historique) ; la veille automatique (`scripts/fetch-arguments.mjs`, workflow `arguments.yml`) alimente `arguments-auto.json` avec les interventions détectées. Les repères chiffrés restent dans `documentation.js`.
+- **Repères chiffrés** : les fiches sont dans `documentation.js`. Chaque chiffre y porte sa source et sa date. Pour ajouter ou corriger une fiche, modifie ce fichier.
 - **Actualités** : le workflow `.github/workflows/actualites.yml` lit toutes les 3 heures des flux RSS publics (Google Actualités, grands médias, site de Nouvelle Énergie) avec `scripts/fetch-news.mjs`. Il ne garde que les articles qui citent David Lisnard, avec leur vraie date, leur source et leur lien. Le résultat est publié sur la branche `data` (`actualites.json`) et lu par l'application. Le fichier `actualites.json` de la branche principale ne sert que de repli.
 - Premier lancement : onglet Actions du dépôt, « Actualités DL 2027 », bouton « Run workflow ».
 
@@ -43,7 +44,7 @@ Chaque personne ouvre le site, saisit le code d'équipe une fois sur son apparei
 
 ## Archives, fiches d'actualité, graphique
 
-- Le robot déplace automatiquement vers `archives.json` (branche `data`) les actualités de plus de 30 jours. Rien n'est jamais supprimé. On peut aussi archiver ou restaurer une actualité à la main depuis sa fiche (ligne `news-archive` de `reglages`).
+- Le robot déplace automatiquement vers `archives.json` (branche `data`) les actualités de plus de 30 jours. Rien n'est jamais supprimé. L'onglet Archives a été supprimé de l'interface ; les données restent conservées.
 - Chaque actualité s'ouvre dans une fiche : titre, date, source, image si disponible, résumé fourni par la source, nature de l'information (déclaration, information de presse, contexte politique, publication officielle) et lien vers l'article original. Les flux ne contiennent pas le texte complet : il n'est jamais inventé.
 - Le graphique des affiches collées n'utilise que les collages saisis (7, 14, 30 jours ou période personnalisée, total sur la période, détail d'un jour au toucher).
 

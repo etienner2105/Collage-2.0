@@ -101,7 +101,7 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncThemeBtn);
 
   /* ===== Palette de commandes ===== */
-  var LAB = { tableau: 'Tableau de bord', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', archives: 'Archives', docs: 'Documentation', cockpit: 'Cockpit', jeu: 'Jeux', dlai: 'DL AI' };
+  var LAB = { tableau: 'Tableau de bord', panneaux: 'Panneaux', carte: 'Carte', tournee: 'Tournée', actus: 'Actualités', fil: 'Fil d\'actualité', docs: 'Argumentation', cockpit: 'Cockpit', jeu: 'Jeux', dlai: 'DL AI' };
   var palEl = null, palSel = 0, palList = [], palFocus = null;
   function commands() {
     var c = [], tabs = {}; $$('[data-act="tab"]').forEach(function (b) { tabs[b.dataset.tab] = 1; });
