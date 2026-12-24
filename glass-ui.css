@@ -113,3 +113,11 @@ html body .more-search input{flex:1;min-width:0;font:inherit;color:inherit;outli
   html body *{transition-duration:.01ms!important}
   html body :is(.btn,.chip,.more-it,.panel,.tile,.card):active,html body :is(.panel,.tile,.card,.more-it):hover{transform:none}
 }
+
+/* ---------- page « Plus » (vraie page dans la zone principale) ---------- */
+.plus-page{display:flex;flex-direction:column;gap:20px}
+.plus-head h2{margin:0;font-size:1.5rem}.plus-head p{margin:4px 0 0;color:var(--muted)}
+.plus-page .more-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.plus-page .more-it{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:14px;min-height:72px;font-size:.92rem}
+.plus-page .more-body{overflow:visible}
+@media (max-width:480px){.plus-page .more-grid{grid-template-columns:1fr 1fr}.plus-page .more-it{padding:12px 10px;gap:10px;font-size:.86rem}}
