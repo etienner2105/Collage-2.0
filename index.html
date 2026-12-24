@@ -617,7 +617,7 @@ var S={
   newsOpen:null, newsFrom:'actus', rangeFrom:'', rangeTo:'', dayPick:null,
   extra:{}, loadedR:false, pop:null, shownTab:null
 };
-var TABS=SECTIONS.map(function(s){return s[0];});
+var TABS=SECTIONS.map(function(s){return s[0];}).concat(['plus']);
 var db=null, userNS=null, sb=null, rt=null, timers={};
 
 function reindex(){
@@ -1324,12 +1324,12 @@ function badgeFor(id){ var n=id==='actus'?unreadCount():0; return n>0?'<span cla
 function todayLabel(){ return new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}); }
 function renderChrome(){
   if(S.noDb) return;
-  var nm=S.me.name,cur=sec(S.tab);
+  var nm=S.me.name,cur=S.tab==='plus'?['plus','Plus']:sec(S.tab);
   $('#brandSide').innerHTML=WORDMARK; $('#brandTop').innerHTML=LOGO;
   $('#nav').innerHTML=NAV_GROUPS.map(function(g){ return '<div class="nav-group"><span class="nav-label">'+g[0]+'</span>'+g[1].map(function(id){ var x=sec(id); return '<button type="button" data-act="tab" data-tab="'+id+'"'+(S.tab===id?' aria-current="page"':'')+' title="'+x[1]+'" aria-label="'+x[1]+'">'+icon(x[2])+'<span class="nl">'+x[1]+'</span>'+badgeFor(id)+'</button>'; }).join('')+'</div>'; }).join('');
   var GORDER=['tableau','panneaux','carte','tournee','actus','fil','docs','cockpit','dlai','jeu'].filter(function(id){ return TABS.indexOf(id)>=0; });
   $('#tabbar').innerHTML=GORDER.map(function(id){ var x=sec(id),m=TAB_ITEMS.indexOf(id)<0; return '<button type="button" class="g-it'+(m?' g-more':'')+'" data-act="tab" data-tab="'+id+'"'+(S.tab===id?' aria-current="page"':'')+'><span class="g-ic">'+icon(x[2])+'</span><span class="g-lb">'+x[3]+'</span>'+badgeFor(id)+'</button>'; }).join('')
-    +'<button type="button" class="g-it g-plus" data-act="more"'+(TAB_ITEMS.indexOf(S.tab)<0?' aria-current="page"':'')+'><span class="g-ic">'+icon('more')+'</span><span class="g-lb">Plus</span></button>';
+    +'<button type="button" class="g-it g-plus" data-act="tab" data-tab="plus"'+(TAB_ITEMS.indexOf(S.tab)<0?' aria-current="page"':'')+'><span class="g-ic">'+icon('more')+'</span><span class="g-lb">Plus</span></button>';
   if(window.GLASS) GLASS.sync();
   $('#sideFoot').innerHTML='<button type="button" class="profile" data-act="settings" aria-label="Paramètres et profil"><span class="avatar">'+esc(nm?initials(nm):'?')+'</span><span class="pf-t"><b>'+esc(nm||'Ton prénom')+'</b><small>Équipe DL 2027</small></span>'+icon('gear')+'</button>';
   $('#userChip').innerHTML='<span class="avatar">'+esc(nm?initials(nm):'?')+'</span><span class="un">'+esc(nm||'Ton prénom')+'</span>'+icon('gear');
@@ -1357,6 +1357,7 @@ function render(keepFocus){
   if(S.auth==='ready'&&S.tab!=='actus'&&S.tab!=='tableau') loadNews(false,true);
   if(S.newsOpen){ v.innerHTML=viewNewsDetail(findNews(S.newsOpen)); return; }
   var ae=document.activeElement,aid=ae&&ae.id&&/^(q|h-q|d-q|a-q|ck-q|dlai-q)$/.test(ae.id)?ae.id:null,pos=aid?ae.selectionStart:0;
+  if(S.tab==='plus'){ v.innerHTML=viewPlus(); return; }
   if(S.tab==='jeu'){ v.innerHTML=JEU.view(); return; }
   if(S.tab==='fil'){ v.innerHTML=window.FX3?FX3.view(S.tab):''; return; }
   if(S.tab==='dlai'){ v.innerHTML=DLAI.view(); if(aid){ var dq=document.getElementById(aid); if(dq){ dq.focus(); try{ dq.setSelectionRange(pos,pos); }catch(e){} } } return; }
@@ -1584,7 +1585,7 @@ function popBell(){
     +pushLine()
     +'<div class="row"><button type="button" class="btn small" data-act="tab" data-tab="actus">Toutes les actualités</button></div>';
 }
-function popMore(){
+function viewPlus(){
   /* Menu « Plus » : construit depuis SECTIONS (les vraies rubriques), sans doublon avec la barre, regroupé par NAV_GROUPS. */
   var seen={}, groups=[];
   var tile=function(id){ var sec=SECTIONS.filter(function(x){return x[0]===id;})[0]; if(!sec||seen[id]||TAB_ITEMS.indexOf(id)>=0||TABS.indexOf(id)<0) return ''; seen[id]=1;
@@ -1596,9 +1597,9 @@ function popMore(){
   var tools=tool('bell','','bell','Notifications',n?'<em class="mi-dot">'+n+'</em>':'')+tool('settings','','gear','Paramètres')
     +tool('pop-close',' data-ft="fav"','star','Mes favoris')+tool('pop-close',' data-ft="keys"','gear','Raccourcis clavier')+tool('pop-close',' data-ft="share"','route','Partager l\'application');
   groups.push(['Outils',tools]);
-  return '<div class="more-grab" aria-hidden="true"></div><div class="pop-head"><h2>Menu</h2><button type="button" class="more-x" data-act="pop-close" aria-label="Fermer">×</button></div>'
+  return '<div class="plus-page"><header class="plus-head"><h2>Plus</h2><p>Toutes les rubriques et les outils qui ne sont pas dans la barre de navigation.</p></header>'
     +'<label class="more-search">'+icon('search')+'<input id="more-q" type="search" placeholder="Rechercher une rubrique" autocomplete="off" aria-label="Rechercher une rubrique"></label>'
-    +'<div class="more-body">'+groups.map(function(g){ return '<section class="more-grp"><h3>'+esc(g[0])+'</h3><div class="more-grid">'+g[1]+'</div></section>'; }).join('')+'<p class="more-none" hidden>Aucune rubrique ne correspond.</p></div>';
+    +'<div class="more-body">'+groups.map(function(g){ return '<section class="more-grp"><h3>'+esc(g[0])+'</h3><div class="more-grid">'+g[1]+'</div></section>'; }).join('')+'<p class="more-none" hidden>Aucune rubrique ne correspond.</p></div></div>';
 }
 function renderPop(){
   var w=$('#popwrap'),p=$('#pop'); if(!w) return;
@@ -1609,7 +1610,7 @@ function renderPop(){
     w.classList.add('closing'); clearTimeout(w._t); w._t=setTimeout(function(){ if(!S.pop){ w.hidden=true; } w.classList.remove('closing'); },200); return;
   }
   clearTimeout(w._t); w.classList.remove('closing');
-  w.hidden=false; p.className='pop '+S.pop; p.innerHTML=S.pop==='bell'?popBell():popMore();
+  w.hidden=false; p.className='pop '+S.pop; p.innerHTML=popBell();
 }
 
 /* ---------- réglages ---------- */
@@ -1703,7 +1704,7 @@ document.addEventListener('click',function(ev){
   if(a.indexOf('arg-')===0) return window.ARGU&&ARGU.act(a,b);
   if(a==='fx3') return window.FX3&&FX3.act(b);
   if(a==='bell'){ if(S.pop==='bell') return closePop(); return openPop('bell'); }
-  if(a==='more') return openPop('more');
+  if(a==='more') return setTab('plus');
   if(a==='pop-close') return closePop();
   if(a==='settings'){ closePop(); return openSheet({mode:'settings'}); }
   if(a==='theme'){ applyTheme(b.dataset.m); return renderSheet(); }
@@ -1778,7 +1779,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('error',function(e){ var t=e.target; if(t&&t.tagName==='IMG'&&t.classList.contains('news-img')) t.remove(); },true);
 document.addEventListener('input',function(e){
   var t=e.target;
-  if(t.id==='more-q'){ var v=t.value.trim().toLowerCase(),box=t.closest('.pop'),any=0; $$('.more-it',box).forEach(function(b){ var ok=!v||b.dataset.l.indexOf(v)>=0; b.hidden=!ok; if(ok) any++; }); $$('.more-grp',box).forEach(function(g){ g.hidden=!$$('.more-it:not([hidden])',g).length; }); $('.more-none',box).hidden=!!any; return; }
+  if(t.id==='more-q'){ var v=t.value.trim().toLowerCase(),box=t.closest('.plus-page'),any=0; $$('.more-it',box).forEach(function(b){ var ok=!v||b.dataset.l.indexOf(v)>=0; b.hidden=!ok; if(ok) any++; }); $$('.more-grp',box).forEach(function(g){ g.hidden=!$$('.more-it:not([hidden])',g).length; }); $('.more-none',box).hidden=!!any; return; }
   if(t.id==='q'){ S.q=t.value; return render(true); }
   if(t.id&&t.id.indexOf('ag-')===0&&window.ARGU) return ARGU.input(t);
   if(t.id==='d-q'){ S.doc.q=t.value; return render(true); }
