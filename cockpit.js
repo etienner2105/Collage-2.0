@@ -240,7 +240,7 @@
   CK.chip = function () {
     var st = EL.state();
     if (st.phase === 'termine') return '';
-    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="Compte à rebours de la présidentielle. Ouvrir Cockpit"><b data-dle="chip">' + EL.chipText(st) + '</b><span><i>Présidentielle 2027</i><u data-dle="chip-lab" style="text-decoration:none;display:block;opacity:.9">' + $e(EL.label(st)) + '</u></span><em aria-hidden="true">Cockpit →</em></button>';
+    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="Compte à rebours de la présidentielle. Ouvrir Cockpit"><b data-dle="chip">' + EL.chipText(st) + '</b><span><u class="chip-s" data-dle="chip-short">' + (st.phase === 'avant' ? 'avant le ' + st.tour.titre : 'scrutin en cours') + '</u></span></button>';
   };
   CK.view = function () {
     CK.load(); try { A().loadArch(); } catch (e) { }

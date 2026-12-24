@@ -67,6 +67,8 @@
         else { row.hidden = st.phase === 'termine'; end.hidden = false; end.textContent = st.phase === 'termine' ? 'Élection terminée' : 'Bureaux de vote ouverts jusqu\'à ' + st.tour.fermeture; if (st.phase === 'en-cours') row.hidden = true; }
       } else if (mode === 'chip') {
         var t = chipText(st); if (n.textContent !== t) n.textContent = t;
+      } else if (mode === 'chip-short') {
+        var sh = st.phase === 'avant' ? 'avant le ' + st.tour.titre : st.phase === 'en-cours' ? 'scrutin en cours' : ''; if (n.textContent !== sh) n.textContent = sh;
       } else if (mode === 'chip-lab') {
         var l = label(st); if (n.textContent !== l) n.textContent = l;
       } else if (mode === 'chip-hms') {
