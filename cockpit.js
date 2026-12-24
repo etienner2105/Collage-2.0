@@ -142,7 +142,7 @@
   function modCd() {
     var rows = ELECTIONS.map(function (e) { return '<div class="ck-cdrow"><div><b>' + e.titre + '</b><span>' + EL.longDate(e.date, true) + ' · ' + badge('Confirmé') + '</span></div><strong>' + (daysTo(e.date) > 0 ? daysTo(e.date) + ' jours' : daysTo(e.date) === 0 ? 'Aujourd\'hui' : 'Passé') + '</strong></div>'; }).join('');
     var pend = EVENTS.filter(function (e) { return e.aconf; }).map(function (e) { return '<div class="ck-cdrow ck-dim"><div><b>' + $e(e.titre) + '</b><span>' + badge('À confirmer') + ' ' + $e(e.txt) + '</span></div><strong>—</strong></div>'; }).join('');
-    return head('Compte à rebours', 'Jours, heures, minutes et secondes avant le prochain tour (heure de Paris).') + '<div class="ck-panel">' + EL.cdHTML() + rows + '<div class="ck-cdrow"><div><b>Outre-mer</b><span>' + $e(EL.outremer.confirme) + ' ' + $e(EL.outremer.autres) + '</span></div><strong>Samedi</strong></div>' + pend + '</div><p class="ck-note">Source : ' + link(SRC.ely) + '</p>' + '<p class="ck-note">Ouverture des bureaux à ' + EL.t1.ouverture + ', fermeture à ' + EL.t1.fermeture + ' (heure de Paris). Bascule automatique sur le 2nd tour après le 1er, puis « Élection terminée ». Les dates « à confirmer » seront ajoutées dès qu\'une source officielle les publie.</p>';
+    return head('Compte à rebours', 'Nombre de jours avant le prochain tour (heure de Paris).') + '<div class="ck-panel">' + EL.cdHTML() + rows + '<div class="ck-cdrow"><div><b>Outre-mer</b><span>' + $e(EL.outremer.confirme) + ' ' + $e(EL.outremer.autres) + '</span></div><strong>Samedi</strong></div>' + pend + '</div><p class="ck-note">Source : ' + link(SRC.ely) + '</p>' + '<p class="ck-note">Ouverture des bureaux à ' + EL.t1.ouverture + ', fermeture à ' + EL.t1.fermeture + ' (heure de Paris). Bascule automatique sur le 2nd tour après le 1er, puis « Élection terminée ». Les dates « à confirmer » seront ajoutées dès qu\'une source officielle les publie.</p>';
   }
   function modFrise() {
     var f = CK.f, t = today(), list = EVENTS.filter(function (e) { return f.cat === 'all' || e.cat === f.cat; }).sort(function (a, b) { return (a.date || '9999').localeCompare(b.date || '9999'); });
@@ -240,7 +240,7 @@
   CK.chip = function () {
     var st = EL.state();
     if (st.phase === 'termine') return '';
-    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="Compte à rebours de la présidentielle. Ouvrir Cockpit"><b data-dle="chip">' + EL.chipText(st) + '</b><span><i>Présidentielle 2027</i><u data-dle="chip-hms" style="text-decoration:none">' + EL.chipText(st) + '</u><u data-dle="chip-lab" style="text-decoration:none;display:block;opacity:.8">' + $e(EL.label(st)) + '</u></span><em aria-hidden="true">Cockpit →</em></button>';
+    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="Compte à rebours de la présidentielle. Ouvrir Cockpit"><b data-dle="chip">' + EL.chipText(st) + '</b><span><i>Présidentielle 2027</i><u data-dle="chip-lab" style="text-decoration:none;display:block;opacity:.9">' + $e(EL.label(st)) + '</u></span><em aria-hidden="true">Cockpit →</em></button>';
   };
   CK.view = function () {
     CK.load(); try { A().loadArch(); } catch (e) { }

@@ -44,16 +44,16 @@
   /* Jours calendaires (Paris) avant une date ISO */
   function daysTo(iso) { var today = new Date().toLocaleDateString('en-CA', { timeZone: TZ }); return Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5); }
 
-  function label(st) { return st.phase === 'termine' ? 'Élection terminée' : st.phase === 'en-cours' ? 'Scrutin en cours · ' + st.tour.titre : st.tour.titre + ' le ' + longDate(st.tour.date, true); }
+  function label(st) { return st.phase === 'termine' ? 'Élection terminée' : st.phase === 'en-cours' ? 'Scrutin en cours · ' + st.tour.titre : 'avant le ' + st.tour.titre + ' · ' + longDate(st.tour.date, true); }
 
   /* Compte à rebours complet : jours / heures / minutes / secondes */
   function cdHTML() {
     var st = state();
     var box = function (k, l) { return '<span class="dle-u"><b data-u="' + k + '">00</b><i>' + l + '</i></span>'; };
-    return '<div class="dle" data-dle="full" role="timer" aria-live="off"><div class="dle-lab" data-u="lab"></div><div class="dle-row">' + box('j', 'jours') + box('h', 'heures') + box('m', 'minutes') + box('s', 'secondes') + '</div><div class="dle-end" data-u="end" hidden></div></div>';
+    return '<div class="dle" data-dle="full" role="timer" aria-live="off"><div class="dle-lab" data-u="lab"></div><div class="dle-row">' + box('j', 'jours') + '</div><div class="dle-end" data-u="end" hidden></div></div>';
   }
   /* Version courte pour l'accueil : « J-n » ou « 12 j 03 h 04 min 05 s » */
-  function chipText(st) { if (st.phase === 'termine') return 'Terminée'; if (st.phase === 'en-cours') return 'Jour J'; var p = parts(st.ms); return 'J-' + p.j; }
+  function chipText(st) { if (st.phase === 'termine') return 'Terminée'; if (st.phase === 'en-cours') return 'Jour J'; var j = daysTo(st.tour.date); return j + (j > 1 ? ' jours' : ' jour'); }
 
   function tick() {
     var st = state(), p = parts(st.ms), nodes = document.querySelectorAll('[data-dle]');
@@ -63,7 +63,7 @@
         var set = function (k, v) { var e = n.querySelector('[data-u="' + k + '"]'); if (e && e.textContent !== v) e.textContent = v; };
         var row = n.querySelector('.dle-row'), end = n.querySelector('[data-u="end"]');
         set('lab', st.phase === 'termine' ? '' : st.phase === 'en-cours' ? 'Scrutin en cours' : 'Avant le ' + st.tour.titre + ' · ' + longDate(st.tour.date, true));
-        if (st.phase === 'avant') { set('j', String(p.j)); set('h', pad(p.h)); set('m', pad(p.m)); set('s', pad(p.s)); row.hidden = false; end.hidden = true; }
+        if (st.phase === 'avant') { var dj = daysTo(st.tour.date); set('j', String(dj)); var ul = n.querySelector('.dle-u i'); if (ul) ul.textContent = dj > 1 ? 'jours' : 'jour'; row.hidden = false; end.hidden = true; }
         else { row.hidden = st.phase === 'termine'; end.hidden = false; end.textContent = st.phase === 'termine' ? 'Élection terminée' : 'Bureaux de vote ouverts jusqu\'à ' + st.tour.fermeture; if (st.phase === 'en-cours') row.hidden = true; }
       } else if (mode === 'chip') {
         var t = chipText(st); if (n.textContent !== t) n.textContent = t;
