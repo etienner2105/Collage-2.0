@@ -108,7 +108,3 @@ html body .ck-chip-home b{font-size:clamp(1.5rem,6.5vw,2rem);line-height:1.1}
 html body .ck-chip-home span{display:inline}
 html body .ck-chip-home .chip-s{text-decoration:none;font-size:clamp(.95rem,3.8vw,1.1rem);font-weight:600;color:#fff}
 html body .ck-chip-home em{display:none}
-
-/* Slogan en thème clair : bleu nuit profond (contraste élevé), mêmes taille / typo / position */
-html[data-theme="light"] body .home-phrase{background:linear-gradient(100deg,#14125f 0%,#221fa4 55%,#2e2bb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 10px rgba(34,31,164,.25))}
-@media (prefers-color-scheme:light){html:not([data-theme="dark"]) body .home-phrase{background:linear-gradient(100deg,#14125f 0%,#221fa4 55%,#2e2bb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 10px rgba(34,31,164,.25))}}
