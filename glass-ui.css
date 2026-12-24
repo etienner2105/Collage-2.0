@@ -1,0 +1,115 @@
+/* Liquid Glass sur tout le site : matière translucide bleu nuit / blanc / doré.
+   Principe de performance : le flou d'arrière-plan (backdrop-filter) n'est utilisé que sur les couches flottantes
+   (barre, menus, fenêtres) et jamais empilé ; les cartes obtiennent leur profondeur par dégradés, reflets et ombres.
+   Chargé en dernier : ne change ni couleurs de la charte, ni contenus, ni fonctions. */
+:root{
+  --lg-fill:rgba(255,255,255,.66);--lg-fill-2:rgba(255,255,255,.40);--lg-edge:rgba(255,255,255,.85);--lg-edge-lo:rgba(30,27,144,.10);
+  --lg-hi:rgba(255,255,255,.95);--lg-shadow:0 10px 28px -14px rgba(30,27,144,.38),0 2px 6px rgba(30,27,144,.06);
+  --lg-btn:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55));--lg-glow:rgba(241,162,87,.38);
+  --lg-field:rgba(255,255,255,.72);--lg-overlay:rgba(246,247,255,.90);--lg-ease:cubic-bezier(.32,1.35,.5,1);
+  --lg-shine:rgba(255,255,255,.55)
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --lg-fill:rgba(44,42,176,.58);--lg-fill-2:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.24);--lg-edge-lo:rgba(0,0,0,.18);
+  --lg-hi:rgba(255,255,255,.34);--lg-shadow:0 14px 34px -16px rgba(6,4,64,.75),0 2px 8px rgba(6,4,64,.25);
+  --lg-btn:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.07));--lg-glow:rgba(246,215,125,.34);
+  --lg-field:rgba(255,255,255,.08);--lg-overlay:rgba(28,26,140,.90);--lg-shine:rgba(255,255,255,.18)}}
+:root[data-theme="dark"]{
+  --lg-fill:rgba(44,42,176,.58);--lg-fill-2:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.24);--lg-edge-lo:rgba(0,0,0,.18);
+  --lg-hi:rgba(255,255,255,.34);--lg-shadow:0 14px 34px -16px rgba(6,4,64,.75),0 2px 8px rgba(6,4,64,.25);
+  --lg-btn:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.07));--lg-glow:rgba(246,215,125,.34);
+  --lg-field:rgba(255,255,255,.08);--lg-overlay:rgba(28,26,140,.90);--lg-shine:rgba(255,255,255,.18)}
+
+/* ---------- A. cartes et blocs : matière, reflet qui suit le pointeur, profondeur ---------- */
+html body :is(.panel,.tile,.card,.welcome,.fiche-card,.empty,.stop,.userchip,.dash-more,.ck-card,.ck-panel,.dai-b,.dai-it,.dai-form,.jx-card,.jx-res,.jx-rank,.ag-sec,li.news,.mini li){
+  background:radial-gradient(240px circle at var(--mx,18%) var(--my,0%),var(--lg-shine),transparent 62%),linear-gradient(165deg,var(--lg-fill-2),transparent 55%),var(--lg-fill);
+  border:1px solid var(--lg-edge);
+  box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 0 var(--lg-edge-lo),var(--lg-shadow);
+  transition:box-shadow .25s,transform .35s var(--lg-ease),border-color .2s}
+@media (hover:hover){
+  html body :is(.panel,.tile,.card,.ck-card,.jx-card,.fiche-card,li.news):hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 0 var(--lg-edge-lo),0 18px 38px -16px rgba(6,4,64,.55)}
+}
+/* flottement très léger sur les chiffres clés (désactivé si l'utilisateur réduit les animations) */
+@keyframes lg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+html body .dash .tile{animation:lg-float 7s ease-in-out infinite}
+html body .dash .tile:nth-child(2n){animation-delay:-2.3s}html body .dash .tile:nth-child(3n){animation-delay:-4.1s}
+
+/* ---------- B. boutons ---------- */
+html body :is(.btn,.iconbtn,.shortcut,.seg button,.more-x){
+  background:var(--lg-btn);border:1px solid var(--lg-edge);
+  box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -6px 10px -8px var(--lg-edge-lo),0 3px 10px -6px rgba(6,4,64,.5);
+  transition:transform .35s var(--lg-ease),box-shadow .25s,border-color .2s,background .2s}
+html body :is(.btn,.iconbtn,.shortcut,.chip,.seg button,.more-it,.ck-card):active:not(:disabled){transform:scale(.95,.93);transition-duration:.1s}
+@media (hover:hover){
+  html body :is(.btn,.iconbtn,.shortcut,.seg button):hover:not(:disabled){border-color:var(--gold2,#f6d77d);box-shadow:inset 0 1px 0 var(--lg-hi),0 0 0 1px var(--lg-glow),0 8px 22px -6px var(--lg-glow)}
+}
+html body .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px -8px rgba(0,0,0,.2),0 8px 20px -8px var(--lg-glow)}
+html body .btn.danger{background:var(--lg-btn)}
+html body :is(.btn,.chip,.iconbtn):disabled,html body :is(.btn,.chip)[aria-disabled="true"]{opacity:.42;filter:saturate(.5);box-shadow:none;cursor:not-allowed;transform:none}
+html body .chip{background:var(--lg-btn);border-color:var(--lg-edge);box-shadow:inset 0 1px 0 var(--lg-hi);transition:transform .35s var(--lg-ease),box-shadow .25s,background .2s}
+html body .chip[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px -6px var(--lg-glow)}
+
+/* ---------- C. menus, fenêtres, pop-ups (une seule couche de flou par fenêtre) ---------- */
+html body :is(.pop,.sheet-card,.search-res,#fx-pal>div,.fx-fav-box,.fx-al-box,#fx-notifs>*),
+html.fx-on body :is(.pop,.search-res,.sheet-card){
+  background:linear-gradient(170deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 40%),var(--lg-overlay)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid var(--lg-edge);box-shadow:inset 0 1px 0 var(--lg-hi),0 24px 60px -18px rgba(6,4,64,.7)}
+html body .pop,html body .sheet-card{border-radius:26px 26px 0 0}
+@media (min-width:768px){html body .pop{border-radius:22px}}
+html body .popback,html body .sheet{background:rgba(10,8,70,.42)}
+@keyframes lg-in{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes lg-out{to{opacity:0;transform:translateY(20px) scale(.97)}}
+@keyframes lg-fade{from{opacity:0}to{opacity:1}}
+html body .pop,html body .sheet-card,html body .search-res{animation:lg-in .42s var(--lg-ease) both}
+html body .popback,html body .sheet{animation:lg-fade .25s ease both}
+html body .popwrap.closing .pop{animation:lg-out .2s ease-in both}
+html body .popwrap.closing .popback{animation:lg-fade .2s ease reverse both}
+
+/* ---------- D. petits composants ---------- */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea,.searchbox){
+  background:var(--lg-field);border:1px solid var(--lg-edge);border-radius:14px;
+  box-shadow:inset 0 2px 5px -2px var(--lg-edge-lo),inset 0 1px 0 var(--lg-hi);transition:box-shadow .25s,border-color .2s,background .2s}
+html body :is(input,select,textarea):focus,html body .searchbox:focus-within{outline:none;border-color:var(--gold2,#f6d77d);box-shadow:0 0 0 3px var(--lg-glow),inset 0 1px 0 var(--lg-hi)}
+html body .searchbox input,html body .more-search input{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
+input[type=checkbox],input[type=radio]{accent-color:var(--gold,#f1a257)}
+html body .pill{box-shadow:inset 0 1px 0 var(--lg-hi);border:1px solid var(--lg-edge)}
+html body .badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px -2px var(--lg-glow)}
+html body .stack{box-shadow:inset 0 2px 4px rgba(6,4,64,.28);border:1px solid var(--lg-edge)}
+html body .stack>span{background-image:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 60%)}
+
+/* ---------- menu « Plus » ---------- */
+.more-grab{width:42px;height:5px;border-radius:9px;background:var(--lg-edge);margin:-4px auto 2px;flex:none}
+.more-x{width:36px;height:36px;border-radius:50%;font-size:1.4rem;line-height:1;color:inherit;cursor:pointer;padding:0}
+.more-search{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:44px;border-radius:14px;background:var(--lg-field);border:1px solid var(--lg-edge);box-shadow:inset 0 2px 5px -2px var(--lg-edge-lo)}
+.more-search .ic{width:18px;height:18px;opacity:.7;flex:none}
+html body .more-search input{flex:1;min-width:0;font:inherit;color:inherit;outline:none;padding:0;min-height:40px}
+.more-search:focus-within{border-color:var(--gold2,#f6d77d);box-shadow:0 0 0 3px var(--lg-glow)}
+.more-body{display:flex;flex-direction:column;gap:16px;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.more-grp[hidden],.more-it[hidden],.more-none[hidden]{display:none}
+.more-grp h3{margin:0 0 8px 4px;font:700 .7rem var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2,#f6d77d)}
+:root[data-theme="light"] .more-grp h3{color:var(--gold-ink,#b25f12)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .more-grp h3{color:var(--gold-ink,#b25f12)}}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.more-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;min-height:88px;border-radius:20px;border:1px solid var(--lg-edge);background:var(--lg-btn);color:inherit;cursor:pointer;font:600 .78rem/1.15 var(--font-body);text-align:center;box-shadow:inset 0 1px 0 var(--lg-hi),0 4px 12px -8px rgba(6,4,64,.6);transition:transform .35s var(--lg-ease),box-shadow .25s,border-color .2s}
+.more-it .mi-ic{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}
+.more-it .ic{width:22px;height:22px}
+.more-it .mi-lb{display:block;overflow-wrap:anywhere}
+.more-it[aria-current="page"]{border-color:var(--gold2,#f6d77d);box-shadow:inset 0 1px 0 var(--lg-hi),0 0 0 1px var(--lg-glow),0 8px 22px -8px var(--lg-glow)}
+.more-it[aria-current="page"] .mi-ic{background:linear-gradient(180deg,#f6d77d,#f1a257);color:#1e1b90}
+.mi-dot{position:absolute;top:-5px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--gold,#f1a257);color:#1e1b90;font:700 .66rem/17px var(--font-body);font-style:normal;text-align:center}
+@media (hover:hover){.more-it:hover{border-color:var(--gold2,#f6d77d);transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--lg-hi),0 10px 22px -8px var(--lg-glow)}}
+.more-none{margin:6px 0 0;text-align:center;opacity:.75}
+
+/* ---------- repli, transparence réduite, animations réduites ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body :is(.pop,.sheet-card,.search-res,#fx-pal>div,.fx-fav-box,.fx-al-box,#fx-notifs>*),html.fx-on body :is(.pop,.search-res,.sheet-card){background:var(--surface)!important}
+}
+@media (prefers-reduced-transparency:reduce){
+  html body :is(.pop,.sheet-card,.search-res,#fx-pal>div,.fx-fav-box,.fx-al-box,#fx-notifs>*),html.fx-on body :is(.pop,.search-res,.sheet-card){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html body .dash .tile,html body .pop,html body .sheet-card,html body .search-res,html body .popback,html body .sheet{animation:none!important}
+  html body *{transition-duration:.01ms!important}
+  html body :is(.btn,.chip,.more-it,.panel,.tile,.card):active,html body :is(.panel,.tile,.card,.more-it):hover{transform:none}
+}

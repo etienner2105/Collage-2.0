@@ -47,3 +47,12 @@
   window.GLASS = { sync: sync };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+
+/* Reflet de lumière qui suit le pointeur sur les cartes (variables CSS --mx/--my), très léger : une seule écoute, rAF. */
+(function () {
+  if (!window.matchMedia || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var sel = '.panel,.tile,.card,.welcome,.ck-card,.ck-panel,.jx-card,.fiche-card,li.news,.dai-b,.more-it', raf = 0, ev = null;
+  function apply() { raf = 0; if (!ev) return; var t = ev.target && ev.target.closest && ev.target.closest(sel); if (!t) return; var r = t.getBoundingClientRect(); t.style.setProperty('--mx', Math.round(ev.clientX - r.left) + 'px'); t.style.setProperty('--my', Math.round(ev.clientY - r.top) + 'px'); }
+  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; ev = e; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
+})();
