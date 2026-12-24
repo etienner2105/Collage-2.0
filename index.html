@@ -11,6 +11,7 @@
 <script src="arguments.js"></script>
 <script src="argus.js"></script>
 <script src="glass.js" defer></script>
+<script src="elections.js"></script>
 <script src="cockpit.js"></script>
 <script src="cockpit2.js"></script>
 <script src="jeu.js"></script>
@@ -326,7 +327,20 @@ svg.wk text.v{fill:var(--fg); font-weight:600}
 .panel,.card,.tile,.stop{box-shadow:var(--shadow)}
 .btn{transition:border-color .15s}
 .btn:hover{border-color:var(--accent)}
-.home-phrase{text-align:center;margin:0 0 14px;font:700 1.15rem/1.3 var(--font-display);color:var(--accent);letter-spacing:.01em}
+/* Tableau de bord allégé : hiérarchie, respiration, sections repliables */
+.dash{display:flex;flex-direction:column;gap:22px}
+.dash>.panel h3,.dash .dash-grid h3,.dash-more-body h3{font-size:1.05rem}
+.dash .tile b{font-size:2.3rem}
+.dash .tile{padding:16px 16px 14px}
+.dash .hero .hero-grid b{font-size:clamp(1.9rem,6vw,2.6rem)}
+.state-slim{margin-top:-8px}
+.state-slim .stack{height:12px}
+.dash-more{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.dash-more-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 16px;border:0;background:none;color:inherit;font:600 1rem var(--font-display);text-align:left;cursor:pointer}
+.dash-more-btn small{display:block;font:400 .8rem var(--font-body);color:var(--muted);margin-top:2px}
+.dash-more-btn i{font-style:normal;font-size:1.5rem;color:var(--accent);flex:none}
+.dash-more-body{display:flex;flex-direction:column;gap:16px;padding:0 14px 16px}
+.home-phrase{text-align:center;margin:0 0 6px;font:700 1rem/1.3 var(--font-display);color:var(--accent);letter-spacing:.01em}
 :root[data-theme="dark"] .home-phrase{color:var(--gold)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .home-phrase{color:var(--gold)}}
 .hero{background:linear-gradient(125deg,var(--navy-deep),var(--navy) 60%,var(--navy2)); color:var(--on-navy); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px; border-bottom:3px solid var(--gold)}
@@ -595,7 +609,7 @@ function posFeedback(v){
 var S={
   camp:'ne', tab:'tableau', panels:[], inter:[], idx:{}, settings:{seuil:14,mode:'driving'},
   loadedP:false, loadedI:false, slow:false, error:null, noDb:false, canWrite:true,
-  me:{id:null,name:''}, names:{}, filter:'todo', q:'', hf:{who:'',q:''}, dayRange:14, histLimit:60,
+  me:{id:null,name:''}, names:{}, filter:'todo', q:'', hf:{who:'',q:''}, dayRange:14, dashMore:false, histLimit:60,
   tours:{}, tourOpts:{start:'auto',scope:'todo',max:0}, sheet:null, confirm:null,
   newsF:'all', doc:{q:'',theme:'',sort:'theme',open:null},
   newsOpen:null, newsFrom:'actus', rangeFrom:'', rangeTo:'', dayPick:null,
@@ -995,9 +1009,8 @@ function viewTableau(){
     +tile('bad','redo','À recoller',s.arecoller)+tile('bad','cover','Affiches recouvertes',s.recouvert)+tile('none','none','Jamais utilisés',s.jamais)+'</section>';
   var tot=Math.max(1,s.panneaux),seg=function(c,n){ return n?'<span class="seg-'+c+'" style="width:'+(n/tot*100)+'%"></span>':''; };
   var lg=function(c,l,n){ return '<li><i class="seg-'+c+'"></i>'+l+'<b>'+n+'</b></li>'; };
-  var state='<div class="panel"><h3>État des panneaux</h3><div class="stack" role="img" aria-label="Répartition des panneaux par état">'+seg('ok',s.conforme)+seg('warn',s.acontroler)+seg('bad',s.arecoller)+seg('none',s.jamais)+'</div>'
-    +'<ul class="legend">'+lg('ok','Conformes',s.conforme)+lg('warn','À contrôler',s.acontroler)+lg('bad','À recoller',s.arecoller)+lg('none','Jamais utilisés',s.jamais)+'</ul>'
-    +'<p class="hint" style="margin:0">Parmi les panneaux à recoller, '+s.recouvert+(s.recouvert>1?' ont':' a')+' des affiches recouvertes.</p></div>';
+  var state='<div class="state-slim"><div class="stack" role="img" aria-label="Répartition des panneaux par état">'+seg('ok',s.conforme)+seg('warn',s.acontroler)+seg('bad',s.arecoller)+seg('none',s.jamais)+'</div>'
+    +'<p class="hint" style="margin:6px 0 0">'+(s.recouvert?'Parmi les panneaux à recoller, '+s.recouvert+(s.recouvert>1?' ont':' a')+' des affiches recouvertes.':'Répartition des panneaux par état.')+'</p></div>';
   var ps=posterStats(),hb=function(v,l){ return '<div><b>'+v+'</b><span>'+l+'</span></div>'; };
   var hero='<section class="hero" aria-label="Affiches collées"><span class="eyebrow">Affiches collées</span><div class="hero-grid">'+hb(ps.today,"Aujourd'hui")+hb(ps.yesterday,'Hier')+hb(ps.week,'7 derniers jours')+hb(ps.total,'Depuis le début')+'</div></section>';
   var rc=function(n,l){ return '<button type="button" class="chip" data-act="range" data-n="'+n+'" aria-pressed="'+(String(S.dayRange)===String(n))+'">'+l+'</button>'; };
@@ -1015,7 +1028,9 @@ function viewTableau(){
   var per='<div class="panel"><h3>Interventions par personne</h3>'+hbars(people,'Aucune intervention enregistrée.')+'</div>';
   var recent=S.inter.filter(function(e){return !e.campagne||e.campagne===S.camp;}).sort(function(a,b){return new Date(b.at)-new Date(a.at);}).slice(0,6);
   var rec='<div class="panel"><div class="sec-head"><h3>'+icon('history')+'Dernières interventions</h3></div>'+(recent.length?feed(recent):'<p class="muted" style="margin:0">Rien pour l\'instant.</p>')+'</div>';
-  return welcomeBlock()+hero+tiles+'<div class="dash-grid">'+newsMini()+eventsMini()+'</div>'+wk+'<div class="charts">'+state+cov+per+'</div>'+rec;
+  var more='<section class="dash-more" aria-label="Analyses détaillées"><button type="button" class="dash-more-btn" data-act="dash-more" aria-expanded="'+(!!S.dashMore)+'"><span>Analyses détaillées<small>Recouvrements par parti, interventions par personne, dernières interventions</small></span><i aria-hidden="true">'+(S.dashMore?'−':'+')+'</i></button>'
+    +(S.dashMore?'<div class="dash-more-body"><div class="charts">'+cov+per+'</div>'+rec+'</div>':'')+'</section>';
+  return '<div class="dash">'+welcomeBlock()+hero+tiles+state+wk+'<div class="dash-grid">'+newsMini()+eventsMini()+'</div>'+more+'</div>';
 }
 function feed(list){
   return '<ul class="feed">'+list.map(function(e){
@@ -1571,7 +1586,8 @@ function popMore(){
   var it=function(act,attr,ic,l){ return '<button type="button" data-act="'+act+'"'+attr+'>'+icon(ic)+l+'</button>'; };
   return '<div class="pop-head"><h2>Menu</h2></div><div class="menu-list">'
     +it('tab',' data-tab="tournee"','route','Tournée')+it('tab',' data-tab="fil"','clock','Fil d\'actualité')+it('tab',' data-tab="docs"','book','Argumentation')+it('tab',' data-tab="cockpit"','target','Cockpit')+it('tab',' data-tab="jeu"','game','Jeux')+it('tab',' data-tab="dlai"','spark','DL AI')
-    +it('bell','','bell','Notifications'+(unreadCount()?' ('+unreadCount()+')':''))+it('settings','','gear','Paramètres')+'</div>';
+    +it('bell','','bell','Notifications'+(unreadCount()?' ('+unreadCount()+')':''))+it('settings','','gear','Paramètres')
+    +'<button type="button" data-act="pop-close" data-ft="fav">'+icon('star')+'Mes favoris</button><button type="button" data-act="pop-close" data-ft="keys">'+icon('gear')+'Raccourcis clavier</button><button type="button" data-act="pop-close" data-ft="share">'+icon('route')+'Partager l\'application</button></div>';
 }
 function renderPop(){
   var w=$('#popwrap'),p=$('#pop'); if(!w) return;
@@ -1696,6 +1712,7 @@ document.addEventListener('click',function(ev){
   if(a==='doc-open'){ S.doc.open=id; render(); window.scrollTo(0,0); return; }
   if(a==='doc-back'){ S.doc.open=null; render(); window.scrollTo(0,0); return; }
   if(a==='doc-theme'){ S.doc.theme=b.dataset.t; return render(); }
+  if(a==='dash-more'){ S.dashMore=!S.dashMore; return render(); }
   if(a==='range'){ S.dayRange=b.dataset.n==='custom'?'custom':(+b.dataset.n||14); S.dayPick=null; return render(); }
   if(a==='map-fit'){ MAP.fitted=false; drawMarkers(); return; }
   if(a==='map-locate') return locateMe();

@@ -54,7 +54,7 @@ Rubrique complémentaire (menu « Présidentielle ») : compte à rebours, sonda
 
 Règles : chaque donnée affiche sa source ; sondage, estimation et résultat officiel portent un badge distinct ; une donnée absente ou non vérifiée est affichée « indisponible », jamais complétée de mémoire. Pas de bloc « Actualités du jour ».
 
-- **Déjà dans l'application (vérifié, source citée)** : dates du scrutin (18 avril et 2 mai 2027, service-public.gouv.fr), un sondage Ifop pour LCI (sans ses valeurs), résultats nationaux 2022 et 2017 partiels.
+- **Déjà dans l'application (vérifié, source citée)** : dates du scrutin (11 et 25 avril 2027, annonce de l'Élysée du 23 décembre 2026 ; toutes centralisées dans `elections.js`, le seul fichier à modifier si elles changent), un sondage Ifop pour LCI (sans ses valeurs), résultats nationaux 2022 et 2017 partiels.
 - **Données automatiques** : le workflow « Cockpit 27 » (toutes les 6 h, ou à la main dans l'onglet Actions) exécute `scripts/fetch-cockpit.mjs` : sondages (page Wikipédia de liste, à vérifier auprès de l'institut), résultats départementaux 2022 du ministère de l'Intérieur (data.gouv.fr, refusés s'ils ne correspondent pas aux résultats nationaux) et fond de carte. Le résultat est publié sur la branche `data` (`cockpit-auto.json`, `cockpit-geo.json`). Si une source échoue, l'ancien fichier est conservé. Le bloc « État des sources » de la rubrique montre ce qui a marché.
 - **Déclarations** : reprises de la veille d'actualités (catégorie « Interviews et déclarations »), avec leur source.
 - Le bouton « Actualiser » recharge les données publiées.

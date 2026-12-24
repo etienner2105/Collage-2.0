@@ -6,23 +6,24 @@
   var BASE = 'https://raw.githubusercontent.com/etienner2105/Collage-2.0/data/';
   var COLORS = ['#7aa2ff', '#ffcf5a', '#ff7a7a', '#5fd1a5', '#c490ff', '#ff9f5a', '#5ad0e0', '#d0d86a'];
   var SRC = {
-    sp: { nom: 'service-public.gouv.fr — Présidentielle 2027 : dates du scrutin (publié le 2 juillet 2026)', url: 'https://www.service-public.gouv.fr/particuliers/actualites/A15053' },
+    sp: { nom: 'service-public.gouv.fr — Présidentielle 2027 : dates du scrutin (publié le 2 juillet 2026, dates depuis avancées)', url: 'https://www.service-public.gouv.fr/particuliers/actualites/A15053' },
+    ely: { nom: 'LCP — Présidentielle 2027 : les dates de l\'élection avancées aux 11 et 25 avril, annonce l\'Élysée (23 décembre 2026)', url: '' },
     w22: { nom: 'Résultats du Conseil constitutionnel, repris par Wikipédia — Présidentielle 2022', url: 'https://fr.wikipedia.org/wiki/%C3%89lection_pr%C3%A9sidentielle_fran%C3%A7aise_de_2022' },
     w17: { nom: 'Résultats du Conseil constitutionnel, repris par Wikipédia — Présidentielle 2017', url: 'https://fr.wikipedia.org/wiki/%C3%89lection_pr%C3%A9sidentielle_fran%C3%A7aise_de_2017' },
     ifop: { nom: 'Public Sénat — sondage Ifop pour LCI, publié le 4 novembre 2026', url: '' }
   };
-  var ELECTIONS = [
-    { id: '2027-t1', date: '2027-04-18', titre: '1er tour', conf: true }, { id: '2027-t2', date: '2027-05-02', titre: '2nd tour', conf: true }
-  ];
+  var EL = window.DL_ELECTIONS;
+  var ELECTIONS = EL.tours.map(function (t) { return { id: t.id, date: t.date, titre: t.titre, conf: true }; });
   var EVENTS = [
     { date: '2022-04-10', titre: '1er tour de la présidentielle 2022', cat: 'historique', src: SRC.w22, txt: 'Repère historique.' },
     { date: '2022-04-13', titre: 'Conseil constitutionnel : validation des résultats du 1er tour', cat: 'historique', src: SRC.w22, txt: 'Repère historique.' },
     { date: '2022-04-24', titre: '2nd tour de la présidentielle 2022', cat: 'historique', src: SRC.w22, txt: 'Repère historique.' },
     { date: '2022-04-27', titre: 'Proclamation des résultats du 2nd tour (2022)', cat: 'historique', src: SRC.w22, txt: 'Repère historique.' },
-    { date: '2026-07-01', titre: 'Conseil des ministres : fixation des dates du scrutin 2027', cat: 'officiel', src: SRC.sp, txt: 'Le 1er tour est fixé au 18 avril 2027 et le 2nd tour au 2 mai 2027.' },
+    { date: '2026-07-01', titre: 'Conseil des ministres : première fixation des dates du scrutin 2027', cat: 'officiel', src: SRC.sp, txt: 'Première fixation du calendrier, depuis remplacée par l\'annonce du 23 décembre 2026 (voir ci-dessous).' },
+    { date: '2026-12-23', titre: 'L\'Élysée avance la présidentielle aux 11 et 25 avril 2027', cat: 'officiel', src: SRC.ely, txt: 'Dimanches 11 et 25 avril 2027 en métropole ; samedis 10 et 24 avril en Antilles et en Guyane.' },
     { date: '2026-10-29', titre: 'Fin du terrain du sondage Ifop pour LCI (27–29 octobre)', cat: 'sondage', src: SRC.ifop, txt: 'Publié le 4 novembre 2026.' },
-    { date: '2027-04-18', titre: '1er tour de l\'élection présidentielle', cat: 'scrutin', src: SRC.sp, txt: 'Certains territoires d\'outre-mer et les Français de l\'étranger votent le samedi précédent.' },
-    { date: '2027-05-02', titre: '2nd tour de l\'élection présidentielle', cat: 'scrutin', src: SRC.sp, txt: 'Certains territoires d\'outre-mer et les Français de l\'étranger votent le samedi précédent.' },
+    { date: EL.tours[0].date, titre: '1er tour de l\'élection présidentielle', cat: 'scrutin', src: SRC.ely, txt: EL.outremer.confirme + ' ' + EL.outremer.autres },
+    { date: EL.tours[1].date, titre: '2nd tour de l\'élection présidentielle', cat: 'scrutin', src: SRC.ely, txt: EL.outremer.confirme + ' ' + EL.outremer.autres },
     { date: '', titre: 'Dépôt des parrainages et liste des candidats', cat: 'officiel', src: null, txt: 'Dates non publiées dans les sources vérifiées par DL 2027 : à confirmer.', aconf: true },
     { date: '', titre: 'Campagne officielle', cat: 'officiel', src: null, txt: 'Dates non publiées dans les sources vérifiées par DL 2027 : à confirmer.', aconf: true }
   ];
@@ -122,10 +123,10 @@
     var t1 = ELECTIONS[0], j = daysTo(t1.date), ps = polls().filter(function (p) { return p.mesures.length; }), lp = polls()[0], ne = nextEvent(), t30 = addDays(today(), -30), nd = decl().filter(function (x) { return x.date.slice(0, 10) >= t30; }).length;
     var h22 = CK.auto && CK.auto.departements['2022-t2'];
     var card = function (m, ic, ti, big, sm) { return '<button type="button" class="ck-card" data-act="ck" data-a="open" data-v="' + m + '">' + ico(ic) + '<span class="ck-ct">' + ti + '</span><span class="ck-cb">' + big + '</span><span class="ck-cs">' + sm + '</span></button>'; };
-    return '<div class="ck"><div class="ck-hero"><span class="ck-kick">Élection présidentielle 2027</span><div class="ck-big"><b data-ck-cd="' + t1.date + '">' + (j > 0 ? 'J-' + j : j === 0 ? 'Jour J' : 'Scrutin passé') + '</b><span>1er tour le ' + fd(t1.date) + '</span></div><p>2nd tour le ' + fd(ELECTIONS[1].date) + ' · dates fixées par le Conseil des ministres du 1er juillet 2026</p></div>'
+    return '<div class="ck"><div class="ck-hero"><span class="ck-kick">Élection présidentielle 2027</span><div class="ck-big"><b data-dle="chip">' + EL.chipText(EL.state()) + '</b><span data-dle="chip-lab">' + $e(EL.label(EL.state())) + '</span></div><p>1er tour le ' + EL.longDate(EL.t1.date, true) + ' · 2nd tour le ' + EL.longDate(EL.t2.date, true) + ' · ' + $e(EL.outremer.confirme) + '</p></div>'
       + fresh()
       + '<div class="ck-grid-m">'
-      + card('cd', 'cd', 'Compte à rebours', 'J-' + Math.max(0, j), 'avant le 1er tour')
+      + card('cd', 'cd', 'Compte à rebours', '<span data-dle="chip">' + EL.chipText(EL.state()) + '</span>', '<span data-dle="chip-lab">' + $e(EL.label(EL.state())) + '</span>')
       + (function () { var h = CK.h2 && CK.h2.home(); return card('moyenne', 'poll', 'Moyenne des sondages', h ? h.top[0] : (ps.length ? ps.length + ' sondages' : 'Indisponible'), h ? h.n + ' sondages · ' + h.nInst + ' instituts · 45 j (estimation)' : 'Aucun sondage comparable récent'); })()
       + card('historique', 'time', 'Historique des sondages', polls().filter(function (p) { return p.mesures.length; }).length + ' sondages', lp ? 'Dernier : ' + $e(lp.institut) + ', ' + fd(lp.date) : 'Aucun sondage chargé')
       + card('frise', 'time', 'Frise chronologique', ne ? fd(ne.date) : '—', ne ? $e(ne.titre) : 'Aucun événement à venir')
@@ -139,9 +140,9 @@
     return '<details class="ck-det"><summary>État des sources</summary><ul>' + (st.length ? st.map(function (s) { return '<li>' + (s.ok ? '✔ ' : '✖ ') + $e(s.module + (s.page ? ' (' + s.page + ')' : '')) + (s.ok ? (s.trouves != null ? ' : ' + s.trouves + ' sondage(s)' : s.departements ? ' : ' + s.departements + ' départements' : '') : ' : ' + $e(s.erreur || 'indisponible')) + '</li>'; }).join('') : '<li>Le robot n\'a pas encore publié de données (GitHub Actions « Cockpit 27 »). Les modules concernés affichent « indisponible ».</li>') + '</ul><p>Les dates du scrutin et les résultats 2017 et 2022 affichés sans le robot viennent de sources citées sur chaque page. Les sondages repris de Wikipédia sont à vérifier auprès de l\'institut.</p></details>';
   }
   function modCd() {
-    var rows = ELECTIONS.map(function (e) { var j = daysTo(e.date); return '<div class="ck-cdrow"><div><b>' + e.titre + '</b><span>' + fd(e.date) + ' · ' + badge('Confirmé') + '</span></div><strong data-ck-cd="' + e.date + '">' + (j > 0 ? j + ' jours' : j === 0 ? 'Aujourd\'hui' : 'Passé') + '</strong></div>'; }).join('');
+    var rows = ELECTIONS.map(function (e) { return '<div class="ck-cdrow"><div><b>' + e.titre + '</b><span>' + EL.longDate(e.date, true) + ' · ' + badge('Confirmé') + '</span></div><strong>' + (daysTo(e.date) > 0 ? daysTo(e.date) + ' jours' : daysTo(e.date) === 0 ? 'Aujourd\'hui' : 'Passé') + '</strong></div>'; }).join('');
     var pend = EVENTS.filter(function (e) { return e.aconf; }).map(function (e) { return '<div class="ck-cdrow ck-dim"><div><b>' + $e(e.titre) + '</b><span>' + badge('À confirmer') + ' ' + $e(e.txt) + '</span></div><strong>—</strong></div>'; }).join('');
-    return head('Compte à rebours', 'Jours restants avant les dates officielles confirmées.') + '<div class="ck-panel">' + rows + pend + '</div><p class="ck-note">Source : ' + link(SRC.sp) + '</p>' + '<p class="ck-note">Calcul en jours calendaires (heure de Paris). Les dates « à confirmer » seront ajoutées dès qu\'une source officielle les publie.</p>';
+    return head('Compte à rebours', 'Jours, heures, minutes et secondes avant le prochain tour (heure de Paris).') + '<div class="ck-panel">' + EL.cdHTML() + rows + '<div class="ck-cdrow"><div><b>Outre-mer</b><span>' + $e(EL.outremer.confirme) + ' ' + $e(EL.outremer.autres) + '</span></div><strong>Samedi</strong></div>' + pend + '</div><p class="ck-note">Source : ' + link(SRC.ely) + '</p>' + '<p class="ck-note">Ouverture des bureaux à ' + EL.t1.ouverture + ', fermeture à ' + EL.t1.fermeture + ' (heure de Paris). Bascule automatique sur le 2nd tour après le 1er, puis « Élection terminée ». Les dates « à confirmer » seront ajoutées dès qu\'une source officielle les publie.</p>';
   }
   function modFrise() {
     var f = CK.f, t = today(), list = EVENTS.filter(function (e) { return f.cat === 'all' || e.cat === f.cat; }).sort(function (a, b) { return (a.date || '9999').localeCompare(b.date || '9999'); });
@@ -237,10 +238,9 @@
     return '<b>' + $e(CK.dep + ' · ' + d.nom) + '</b> — ' + nb(d.exprimes) + ' exprimés' + (d.inscrits ? ' · ' + nb(d.inscrits) + ' inscrits' : '') + (d.abstentions != null && d.inscrits ? ' · abstention ' + pc(d.abstentions / d.inscrits * 100) : '') + '<br>' + t.map(function (c) { return $e(c.nom) + ' ' + pc(c.voix / d.exprimes * 100) + ' (' + nb(c.voix) + ' voix)'; }).join(' · ');
   }
   CK.chip = function () {
-    var e = ELECTIONS[0], j = daysTo(e.date), e2 = ELECTIONS[1], j2 = daysTo(e2.date);
-    if (j2 < 0) return '';
-    var big = j > 0 ? 'J-' + j : j === 0 ? 'Jour J' : 'J-' + j2, lab = j >= 0 ? '1er tour le ' + fd(e.date) : '2nd tour le ' + fd(e2.date);
-    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="' + big.replace('J-', '') + ' jours avant la présidentielle. Ouvrir Cockpit"><b data-ck-cd="' + (j >= 0 ? e.date : e2.date) + '">' + big + '</b><span><i>Présidentielle 2027</i>' + lab + '</span><em aria-hidden="true">Cockpit →</em></button>';
+    var st = EL.state();
+    if (st.phase === 'termine') return '';
+    return '<button type="button" class="ck-chip-home" data-act="tab" data-tab="cockpit" aria-label="Compte à rebours de la présidentielle. Ouvrir Cockpit"><b data-dle="chip">' + EL.chipText(st) + '</b><span><i>Présidentielle 2027</i><u data-dle="chip-hms" style="text-decoration:none">' + EL.chipText(st) + '</u><u data-dle="chip-lab" style="text-decoration:none;display:block;opacity:.8">' + $e(EL.label(st)) + '</u></span><em aria-hidden="true">Cockpit →</em></button>';
   };
   CK.view = function () {
     CK.load(); try { A().loadArch(); } catch (e) { }
@@ -274,7 +274,7 @@
     else if (el.hasAttribute('data-ck-bar')) { var s = el.dataset.ckBar.split('|'); r.innerHTML = '<b>' + $e(s[0]) + '</b> : ' + pc(+s[1]) + ($e(s[2]) ? ' · ' + $e(s[2]) : ''); }
     else if (e.type === 'click' || e.type === 'focusin') { CK.dep = el.dataset.ckDep; var a = CK.auto && CK.auto.departements[CK.f.el]; r.innerHTML = depRead(a); document.querySelectorAll('.ck-dp.on').forEach(function (x) { x.classList.remove('on'); }); el.classList.add('on'); var sl = document.querySelector('select[data-ck="dep"]'); if (sl) sl.value = CK.dep; }
   }
-  setInterval(function () { document.querySelectorAll('[data-ck-cd]').forEach(function (n) { var j = daysTo(n.dataset.ckCd); if (n.tagName === 'B') n.textContent = j > 0 ? 'J-' + j : j === 0 ? 'Jour J' : 'Scrutin passé'; else n.textContent = j > 0 ? j + ' jours' : j === 0 ? 'Aujourd\'hui' : 'Passé'; }); }, 60000);
+  EL.tick();
 
   CK.h = { head: head, empty: empty, badge: badge, link: link, $e: $e, fd: fd, pc: pc, nb: nb, today: today, addDays: addDays, COLORS: COLORS };
   CK.polls = polls; CK.lineChart = lineChart; CK.loadGeo = loadGeo; CK.h.lineChart = lineChart;

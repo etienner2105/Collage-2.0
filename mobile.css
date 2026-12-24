@@ -12,7 +12,7 @@
   /* fluidité : couches fixes ou animées en continu qui forcent des repeints à chaque image sur iOS */
   html body::before{transform:translateZ(0)}
   html.fx-on .hero,html.fx-on .ck-chip-home{animation:none!important}
-  html .wm .sig,html #fx-foot .sig{animation:none!important}
+  html .wm .sig{animation:none!important}
   html,body{overscroll-behavior-x:none}
 }
 
