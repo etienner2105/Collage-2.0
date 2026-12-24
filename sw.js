@@ -1,6 +1,6 @@
 // Garde l'application disponible sans réseau. Les pages se mettent à jour au rechargement suivant.
-var CACHE = 'dl2027-v26';
-var FILES = ['./', 'index.html', 'manifest.webmanifest', 'config.js', 'documentation.js', 'arguments.js', 'argus.js', 'glass.css', 'glass.js', 'elections.js', 'cockpit.js', 'cockpit2.js', 'jeu.js', 'dlai.js', 'fx.js', 'charte.css', 'mobile.css', 'fx2.js', 'fx3.js', 'favicon.svg', '404.html', 'icons/favicon-32.png', 'actualites.json', 'archives.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+var CACHE = 'dl2027-v27';
+var FILES = ['./', 'index.html', 'manifest.webmanifest', 'config.js', 'documentation.js', 'arguments.js', 'argus.js', 'glass.css', 'glass-ui.css', 'glass.js', 'elections.js', 'cockpit.js', 'cockpit2.js', 'jeu.js', 'dlai.js', 'fx.js', 'charte.css', 'mobile.css', 'fx2.js', 'fx3.js', 'favicon.svg', '404.html', 'icons/favicon-32.png', 'actualites.json', 'archives.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
